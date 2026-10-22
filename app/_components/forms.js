@@ -1,0 +1,278 @@
+"use client";
+
+import { useActionState } from "react";
+import Link from "next/link";
+import {
+  confirmEmail,
+  forgotPassword,
+  resendVerification,
+  resetPassword,
+  signIn,
+  signUp,
+} from "@/controller/auth";
+import { Field, Notice, PasswordField, SubmitButton } from "./fields";
+import styles from "./auth.module.css";
+
+const initial = { status: "idle", values: {}, errors: {} };
+
+export function SignInForm({ notice }) {
+  const [state, action, pending] = useActionState(signIn, initial);
+  const [resendState, resendAction, resending] = useActionState(resendVerification, initial);
+
+  return (
+    <>
+      <form action={action} className={styles.form} noValidate>
+        {notice && state.status === "idle" && <Notice tone="success">{notice}</Notice>}
+        {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
+        {state.status === "unverified" && <Notice>{state.message}</Notice>}
+
+        <Field
+          label="School email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          placeholder="name@lakeheadu.ca"
+          required
+          defaultValue={state.values?.email}
+        />
+        <PasswordField
+          aside={
+            <Link href="/forgot-password" className={`${styles.link} ${styles.labelAside}`}>
+              Forgot?
+            </Link>
+          }
+        />
+        <SubmitButton pending={pending} pendingLabel="Signing in">
+          Sign in
+        </SubmitButton>
+      </form>
+
+      {state.status === "unverified" && (
+        <form action={resendAction} className={styles.alt}>
+          <input type="hidden" name="email" value={state.values?.email ?? ""} />
+          {resendState.status === "sent" ? (
+            <span>{resendState.message}</span>
+          ) : (
+            <button type="submit" className={styles.ghostButton} disabled={resending}>
+              {resending ? "Sending…" : "Send a new confirmation link"}
+            </button>
+          )}
+        </form>
+      )}
+
+      <p className={styles.alt}>
+        New here?{" "}
+        <Link href="/sign-up" className={styles.link}>
+          Create an account
+        </Link>
+      </p>
+    </>
+  );
+}
+
+export function SignUpForm() {
+  const [state, action, pending] = useActionState(signUp, initial);
+  const errors = state.errors ?? {};
+  const values = state.values ?? {};
+
+  if (state.status === "sent") {
+    return <CheckInbox email={values.email} message={state.message} />;
+  }
+
+  return (
+    <>
+      <form action={action} className={styles.form} noValidate>
+        {state.status === "error" && !Object.keys(errors).length && <Notice tone="error">{state.message}</Notice>}
+
+        <Field
+          label="School email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="name@lakeheadu.ca"
+          required
+          defaultValue={values.email}
+          error={errors.email}
+        />
+        <div className={styles.row}>
+          <Field
+            label="First name"
+            name="firstName"
+            autoComplete="given-name"
+            required
+            maxLength={50}
+            defaultValue={values.firstName}
+            error={errors.firstName}
+          />
+          <Field
+            label="Last name"
+            name="lastName"
+            autoComplete="family-name"
+            required
+            maxLength={50}
+            defaultValue={values.lastName}
+            error={errors.lastName}
+          />
+        </div>
+        <div className={`${styles.row} ${styles.rowWide}`}>
+          <Field
+            label="Program"
+            name="program"
+            placeholder="Software Engineering"
+            required
+            maxLength={100}
+            defaultValue={values.program}
+            error={errors.program}
+          />
+          <Field label="Year" name="year" error={errors.year}>
+            <select
+              id="field-year"
+              name="year"
+              className={styles.input}
+              defaultValue={values.year || 1}
+              aria-invalid={errors.year ? true : undefined}
+            >
+              {[1, 2, 3, 4, 5, 6].map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <PasswordField isNew error={errors.password} />
+        <SubmitButton pending={pending} pendingLabel="Creating account">
+          Create account
+        </SubmitButton>
+      </form>
+
+      <p className={styles.alt}>
+        Already have an account?{" "}
+        <Link href="/sign-in" className={styles.link}>
+          Sign in
+        </Link>
+      </p>
+    </>
+  );
+}
+
+function CheckInbox({ email, message }) {
+  const [state, action, pending] = useActionState(resendVerification, { ...initial, values: { email } });
+
+  return (
+    <div className={styles.form}>
+      <Notice tone="success">{message}</Notice>
+      <p className={styles.lede}>
+        We sent it to <strong>{email}</strong>. The link expires in 24 hours. Check your junk folder if it
+        doesn&rsquo;t show up in a minute.
+      </p>
+      <form action={action} className={styles.alt}>
+        <input type="hidden" name="email" value={email ?? ""} />
+        {state.status === "sent" ? (
+          <span>Sent again.</span>
+        ) : (
+          <button type="submit" className={styles.ghostButton} disabled={pending}>
+            {pending ? "Sending…" : "Resend the link"}
+          </button>
+        )}
+      </form>
+    </div>
+  );
+}
+
+export function ConfirmEmailForm({ token }) {
+  const [state, action, pending] = useActionState(confirmEmail, initial);
+
+  if (state.status === "done") {
+    return (
+      <div className={styles.form}>
+        <Notice tone="success">{state.message}</Notice>
+        <Link href="/sign-in" className={styles.button}>
+          <span>Sign in</span>
+          <span className={styles.buttonArrow} aria-hidden="true">
+            →
+          </span>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <form action={action} className={styles.form}>
+      {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
+      <input type="hidden" name="token" value={token} />
+      <SubmitButton pending={pending} pendingLabel="Confirming">
+        Confirm my email
+      </SubmitButton>
+    </form>
+  );
+}
+
+export function ForgotPasswordForm() {
+  const [state, action, pending] = useActionState(forgotPassword, initial);
+
+  if (state.status === "sent") {
+    return (
+      <div className={styles.form}>
+        <Notice tone="success">{state.message}</Notice>
+        <p className={styles.alt}>
+          <Link href="/sign-in" className={styles.link}>
+            Back to sign in
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <form action={action} className={styles.form} noValidate>
+        {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
+        <Field
+          label="School email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          placeholder="name@lakeheadu.ca"
+          required
+          defaultValue={state.values?.email}
+        />
+        <SubmitButton pending={pending} pendingLabel="Sending">
+          Send reset link
+        </SubmitButton>
+      </form>
+      <p className={styles.alt}>
+        Remembered it?{" "}
+        <Link href="/sign-in" className={styles.link}>
+          Sign in
+        </Link>
+      </p>
+    </>
+  );
+}
+
+export function ResetPasswordForm({ token }) {
+  const [state, action, pending] = useActionState(resetPassword, initial);
+  const errors = state.errors ?? {};
+
+  return (
+    <form action={action} className={styles.form} noValidate>
+      {state.status === "error" && !errors.password && (
+        <Notice tone="error">
+          {state.message}{" "}
+          <Link href="/forgot-password" className={styles.link}>
+            Get a new link
+          </Link>
+        </Notice>
+      )}
+      <input type="hidden" name="token" value={token} />
+      <PasswordField label="New password" isNew error={errors.password} />
+      <SubmitButton pending={pending} pendingLabel="Saving">
+        Set new password
+      </SubmitButton>
+    </form>
+  );
+}

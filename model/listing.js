@@ -1,20 +1,24 @@
+import "server-only";
+import { apiRequest } from "@/model/api";
 
-import mongoose from "mongoose";
-import passportLocalMongoose from "passport-local-mongoose";
-
-const userSchema = new mongoose.Schema({
-    username: {
-        type: String,
-        required: [true, 'Username is required'],
-        trim: true,
-        minLength: 6
+export const Listing = {
+    findAll() {
+        return apiRequest("/listings");
     },
-    password: {
-        type: String,
-        trim: true
-    }
-});
 
-userSchema.plugin(passportLocalMongoose);
+    findById(id) {
+        return apiRequest(`/listings/${encodeURIComponent(id)}`);
+    },
 
-export const User = mongoose.model('User', userSchema);
+    create(listing, token) {
+        return apiRequest("/listings", { method: "POST", body: listing, token });
+    },
+
+    update(id, listing, token) {
+        return apiRequest(`/listings/${encodeURIComponent(id)}`, { method: "PUT", body: listing, token });
+    },
+
+    remove(id, token) {
+        return apiRequest(`/listings/${encodeURIComponent(id)}`, { method: "DELETE", token });
+    },
+};
