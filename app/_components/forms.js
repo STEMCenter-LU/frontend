@@ -2,18 +2,23 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import {
-  confirmEmail,
-  forgotPassword,
-  resendVerification,
-  resetPassword,
-  signIn,
-  signUp,
-} from "@/controller/auth";
+import * as auth from "@/controller/auth";
 import { Field, Notice, PasswordField, SubmitButton } from "./fields";
 import styles from "./auth.module.css";
 
 const initial = { status: "idle", values: {}, errors: {} };
+
+// Wrapping each server action in a client function means React queues a submit made before
+// hydration (slow connection, JS still loading) and replays it once the form hydrates.
+// Passed directly, a server action falls back to a full-page POST, and with Cache Components
+// that page comes back from the static shell without the action's result.
+const replayable = (action) => (prevState, formData) => action(prevState, formData);
+const signIn = replayable(auth.signIn);
+const signUp = replayable(auth.signUp);
+const resendVerification = replayable(auth.resendVerification);
+const confirmEmail = replayable(auth.confirmEmail);
+const forgotPassword = replayable(auth.forgotPassword);
+const resetPassword = replayable(auth.resetPassword);
 
 export function SignInForm({ notice }) {
   const [state, action, pending] = useActionState(signIn, initial);
@@ -22,7 +27,7 @@ export function SignInForm({ notice }) {
   return (
     <>
       <form action={action} className={styles.form} noValidate>
-        {notice && state.status === "idle" && <Notice tone="success">{notice}</Notice>}
+        {state.status === "idle" && notice}
         {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
         {state.status === "unverified" && <Notice>{state.message}</Notice>}
 

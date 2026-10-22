@@ -1,0 +1,113 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { redirect } from "next/navigation";
+import { resetPassword, signIn, signOut, signUp } from "@/controller/auth";
+import { User } from "@/model/user";
+import { Session } from "@/model/session";
+import { ApiError } from "@/model/api";
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }),
+}));
+// the real redirect() throws to stop the action, same here
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((to) => {
+    throw new Error(`REDIRECT ${to}`);
+  }),
+}));
+vi.mock("@/model/user", () => ({
+  User: { login: vi.fn(), register: vi.fn(), logout: vi.fn(), resetPassword: vi.fn() },
+}));
+vi.mock("@/model/session", () => ({
+  Session: { getToken: vi.fn(), setToken: vi.fn(), clear: vi.fn() },
+}));
+
+function form(fields) {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  return data;
+}
+
+beforeEach(() => vi.clearAllMocks());
+
+describe("signIn", () => {
+  test("stores the session and goes home", async () => {
+    User.login.mockResolvedValue({ token: "jwt" });
+
+    await expect(signIn(null, form({ email: " ada@lakeheadu.ca ", password: "pw" }))).rejects.toThrow("REDIRECT /");
+    expect(User.login).toHaveBeenCalledWith("ada@lakeheadu.ca", "pw", "203.0.113.7");
+    expect(Session.setToken).toHaveBeenCalledWith("jwt");
+  });
+
+  test("flags an unconfirmed email so the view can offer a new link", async () => {
+    User.login.mockRejectedValue(new ApiError("Confirm your email", 403, { code: "EMAIL_UNVERIFIED" }));
+
+    const state = await signIn(null, form({ email: "ada@lakeheadu.ca", password: "pw" }));
+    expect(state).toEqual({ status: "unverified", message: "Confirm your email", values: { email: "ada@lakeheadu.ca" } });
+    expect(Session.setToken).not.toHaveBeenCalled();
+  });
+
+  test("shows the backend's message and keeps the email, never the password", async () => {
+    User.login.mockRejectedValue(new ApiError("Email or password is incorrect.", 401));
+
+    const state = await signIn(null, form({ email: "ada@lakeheadu.ca", password: "pw" }));
+    expect(state).toMatchObject({ status: "error", message: "Email or password is incorrect." });
+    expect(state.values).toEqual({ email: "ada@lakeheadu.ca" });
+  });
+
+  test("gives a friendly message when the backend is down", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    User.login.mockRejectedValue(new TypeError("fetch failed"));
+
+    const state = await signIn(null, form({ email: "ada@lakeheadu.ca", password: "pw" }));
+    expect(state.message).toMatch(/Can't reach STEM Center/);
+  });
+});
+
+describe("signUp", () => {
+  const fields = {
+    email: "ada@lakeheadu.ca",
+    firstName: " Ada ",
+    lastName: "Lovelace",
+    program: "Software Engineering",
+    year: "2",
+    password: "violet kettle under glass",
+  };
+
+  test("sends a trimmed profile with a numeric year", async () => {
+    User.register.mockResolvedValue({ message: "Check your school inbox" });
+
+    const state = await signUp(null, form(fields));
+    expect(User.register).toHaveBeenCalledWith(
+      { ...fields, firstName: "Ada", year: 2 },
+      "203.0.113.7"
+    );
+    expect(state.status).toBe("sent");
+    expect(state.values.password).toBeUndefined();
+  });
+
+  test("passes field errors back to the form", async () => {
+    User.register.mockRejectedValue(
+      new ApiError("Use your school email", 400, { errors: { email: "Use your school email" } })
+    );
+
+    const state = await signUp(null, form(fields));
+    expect(state.errors).toEqual({ email: "Use your school email" });
+    expect(state.values.firstName).toBe("Ada");
+  });
+});
+
+test("signOut revokes the token on the backend, clears the cookie, and goes to sign in", async () => {
+  Session.getToken.mockResolvedValue("jwt");
+  User.logout.mockRejectedValue(new Error("already revoked"));
+
+  await expect(signOut()).rejects.toThrow("REDIRECT /sign-in");
+  expect(User.logout).toHaveBeenCalledWith("jwt");
+  expect(Session.clear).toHaveBeenCalled();
+});
+
+test("resetPassword sends people to sign in with a success flag", async () => {
+  User.resetPassword.mockResolvedValue({});
+
+  await expect(resetPassword(null, form({ token: "tok", password: "pw" }))).rejects.toThrow("REDIRECT /sign-in?reset=1");
+  expect(redirect).toHaveBeenCalledWith("/sign-in?reset=1");
+});
