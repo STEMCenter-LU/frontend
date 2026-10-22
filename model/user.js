@@ -1,23 +1,39 @@
-import mongoose from "mongoose";
-import passportLocalMongoose from "passport-local-mongoose";
+import "server-only";
+import { apiRequest } from "@/model/api";
 
-// create schema, don't bother w/interface as plm doesn't support TS very well
-const userSchema = new mongoose.Schema({
-    username: {
-        type: String,
-        required: [true, 'Username is required'],
-        trim: true,
-        minLength: 6
+// user model => talks to the backend's /auth and /users endpoints
+// password hashing and validation happen in the backend, never here
+export const User = {
+    register(profile, forwardedFor) {
+        return apiRequest("/auth/register", { method: "POST", body: profile, forwardedFor });
     },
-    password: {  // will be validated in register method of controller
-        type: String,
-        trim: true
-    }
-});
 
-// this model extends plm => tells passport this model is for user management
-// inherits properties and methods of plm
-userSchema.plugin(passportLocalMongoose);
+    verifyEmail(token, forwardedFor) {
+        return apiRequest("/auth/verify-email", { method: "POST", body: { token }, forwardedFor });
+    },
 
-// make public
-export const User = mongoose.model('User', userSchema);
+    resendVerification(email, forwardedFor) {
+        return apiRequest("/auth/resend-verification", { method: "POST", body: { email }, forwardedFor });
+    },
+
+    // backend returns { token, user } on success
+    login(email, password, forwardedFor) {
+        return apiRequest("/auth/login", { method: "POST", body: { email, password }, forwardedFor });
+    },
+
+    logout(token) {
+        return apiRequest("/auth/logout", { method: "POST", token });
+    },
+
+    forgotPassword(email, forwardedFor) {
+        return apiRequest("/auth/forgot-password", { method: "POST", body: { email }, forwardedFor });
+    },
+
+    resetPassword(token, password, forwardedFor) {
+        return apiRequest("/auth/reset-password", { method: "POST", body: { token, password }, forwardedFor });
+    },
+
+    me(token) {
+        return apiRequest("/users/me", { token });
+    },
+};

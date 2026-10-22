@@ -1,25 +1,25 @@
-//user ontroller template - Rich Freeman
+import "server-only";
+import { apiRequest } from "@/model/api";
 
-import mongoose from "mongoose";
-import passportLocalMongoose from "passport-local-mongoose";
-
-// create schema, don't bother w/interface as plm doesn't support TS very well
-const userSchema = new mongoose.Schema({
-    username: {
-        type: String,
-        required: [true, 'Username is required'],
-        trim: true,
-        minLength: 6
+// listing model => talks to the backend's /listings endpoints
+export const Listing = {
+    findAll() {
+        return apiRequest("/listings");
     },
-    password: {  // will be validated in register method of controller
-        type: String,
-        trim: true
-    }
-});
 
-// this model extends plm => tells passport this model is for user management
-// inherits properties and methods of plm
-userSchema.plugin(passportLocalMongoose);
+    findById(id) {
+        return apiRequest(`/listings/${encodeURIComponent(id)}`);
+    },
 
-// make public
-export const User = mongoose.model('User', userSchema);
+    create(listing, token) {
+        return apiRequest("/listings", { method: "POST", body: listing, token });
+    },
+
+    update(id, listing, token) {
+        return apiRequest(`/listings/${encodeURIComponent(id)}`, { method: "PUT", body: listing, token });
+    },
+
+    remove(id, token) {
+        return apiRequest(`/listings/${encodeURIComponent(id)}`, { method: "DELETE", token });
+    },
+};
