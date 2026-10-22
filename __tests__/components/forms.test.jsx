@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SignInForm, SignUpForm } from "@/app/_components/forms";
-import { Notice } from "@/app/_components/fields";
+import { Notice, ProgramField } from "@/app/_components/fields";
 import { resendVerification, signIn, signUp } from "@/controller/auth";
 
 vi.mock("@/controller/auth", () => ({
@@ -22,9 +22,10 @@ async function fillSignUp() {
   await userEvent.type(screen.getByLabelText("School email"), "ada@lakeheadu.ca");
   await userEvent.type(screen.getByLabelText("First name"), "Ada");
   await userEvent.type(screen.getByLabelText("Last name"), "Lovelace");
-  await userEvent.type(screen.getByLabelText("Program"), "Software Engineering");
+  await userEvent.type(screen.getByLabelText("Program"), "soft");
+  await userEvent.click(screen.getByRole("option", { name: /Software Engineering \(BEng\)/ }));
   await userEvent.selectOptions(screen.getByLabelText("Year"), "2");
-  await userEvent.type(screen.getByLabelText("Password"), "violet kettle under glass");
+  await userEvent.type(screen.getByLabelText("Password"), "Violet-kettle-42");
 }
 
 describe("SignUpForm", () => {
@@ -40,10 +41,17 @@ describe("SignUpForm", () => {
       email: "ada@lakeheadu.ca",
       firstName: "Ada",
       lastName: "Lovelace",
-      program: "Software Engineering",
+      program: "Software Engineering (BEng)",
+      programQuery: "Software Engineering (BEng)",
       year: "2",
-      password: "violet kettle under glass",
+      password: "Violet-kettle-42",
     });
+  });
+
+  test("only offers years 1 to 4", () => {
+    render(<SignUpForm />);
+    const years = [...screen.getByLabelText("Year").options].map((option) => option.value);
+    expect(years).toEqual(["1", "2", "3", "4"]);
   });
 
   test("shows field errors from the controller next to the field", async () => {
@@ -78,6 +86,53 @@ describe("SignUpForm", () => {
   });
 });
 
+describe("ProgramField", () => {
+  const options = () => screen.queryAllByRole("option").map((option) => option.firstChild.textContent);
+
+  test("narrows the programs as you type, grouped by type", async () => {
+    render(<ProgramField />);
+    const input = screen.getByRole("combobox", { name: "Program" });
+
+    await userEvent.click(input);
+    expect(options()).toHaveLength(9);
+    expect(screen.getByRole("group", { name: "Graduate" })).toBeTruthy();
+
+    await userEvent.type(input, "comp sci");
+    expect(options()[0]).toBe("Computer Science (HBSc)");
+    expect(screen.queryByRole("option", { name: /Software/ })).toBeNull();
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "basket weaving");
+    expect(options()).toEqual([]);
+    expect(screen.getByRole("status").textContent).toMatch("No STEM Hub program matches");
+  });
+
+  test("picks with the keyboard without submitting the form", async () => {
+    const onSubmit = vi.fn((event) => event.preventDefault());
+    const { container } = render(
+      <form onSubmit={onSubmit}>
+        <ProgramField />
+      </form>
+    );
+    const input = screen.getByRole("combobox");
+
+    await userEvent.type(input, "ece{ArrowDown}{Enter}");
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(input.value).toBe("Electrical and Computer Engineering (PhD)");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(container.querySelector('input[name="program"]').value).toBe("Electrical and Computer Engineering (PhD)");
+  });
+
+  test("leaves the program empty until one is picked, and clears it when the text changes", async () => {
+    const { container } = render(<ProgramField defaultValue="Software Engineering (BEng)" />);
+    const hidden = container.querySelector('input[name="program"]');
+    expect(hidden.value).toBe("Software Engineering (BEng)");
+
+    await userEvent.type(screen.getByRole("combobox"), "x");
+    expect(hidden.value).toBe("");
+  });
+});
+
 describe("SignInForm", () => {
   test("shows the error and keeps the email after a failed sign-in", async () => {
     signIn.mockResolvedValue({ status: "error", message: "Email or password is incorrect.", values: { email: "ada@lakeheadu.ca" } });
@@ -97,7 +152,7 @@ describe("SignInForm", () => {
     render(<SignInForm />);
 
     await userEvent.type(screen.getByLabelText("School email"), "ada@lakeheadu.ca");
-    await userEvent.type(screen.getByLabelText("Password"), "violet kettle under glass");
+    await userEvent.type(screen.getByLabelText("Password"), "Violet-kettle-42");
     await userEvent.click(screen.getByRole("button", { name: /Sign in/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Send a new confirmation link" }));
 

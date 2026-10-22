@@ -8,10 +8,8 @@ export const metadata = { title: "Confirm your email" };
 export default function VerifyEmailPage({ searchParams }) {
   return (
     <>
-      <p className={styles.eyebrow}>03 / Confirm email</p>
-      <h1 className={styles.title}>One last step.</h1>
-      <p className={styles.lede}>Confirm this is your school email to finish setting up your account.</p>
-      <div className={styles.ruler} aria-hidden="true" />
+      <h1 className={styles.title}>Confirm your email</h1>
+      <p className={styles.description}>This is the last step in setting up your account.</p>
       <Suspense>
         <Confirm searchParams={searchParams} />
       </Suspense>
@@ -23,7 +21,7 @@ async function Confirm({ searchParams }) {
   const { token } = await searchParams;
   if (!token) {
     return (
-      <p className={styles.lede}>
+      <p className={styles.description}>
         This link is missing its code. Open the link from your email again, or{" "}
         <Link href="/sign-in" className={styles.link}>
           sign in

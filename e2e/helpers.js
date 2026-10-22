@@ -6,9 +6,9 @@ export function uniqueEmail() {
   return `e2e-${crypto.randomBytes(5).toString("hex")}@lakeheadu.ca`;
 }
 
-// random tail => never in a breach list
+// random tail => never in a breach list; uppercase, number and special character for the password rules
 export function uniquePassword() {
-  return `amber lantern over water ${crypto.randomBytes(3).toString("hex")}`;
+  return `Amber-lantern-7-${crypto.randomBytes(3).toString("hex")}`;
 }
 
 // the link in the latest email the backend "sent" to this address
@@ -35,12 +35,13 @@ function readOutbox() {
   }
 }
 
-export async function signUp(page, { email, password, firstName = "Ada", lastName = "Lovelace", program = "Software Engineering", year = "2" }) {
+export async function signUp(page, { email, password, firstName = "Ada", lastName = "Lovelace", program = "Software Engineering (BEng)", year = "2" }) {
   await page.goto("/sign-up");
   await page.getByLabel("School email", { exact: true }).fill(email);
   await page.getByLabel("First name", { exact: true }).fill(firstName);
   await page.getByLabel("Last name", { exact: true }).fill(lastName);
-  await page.getByLabel("Program", { exact: true }).fill(program);
+  await page.getByRole("combobox", { name: "Program" }).fill(program);
+  await page.getByRole("option", { name: program }).click();
   await page.getByLabel("Year", { exact: true }).selectOption(year);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Create account" }).click();

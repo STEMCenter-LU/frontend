@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentUser } from "@/controller/session";
 import { signOut } from "@/controller/auth";
-import Mark from "./_components/Mark";
 import styles from "./home.module.css";
 
 export default function Home() {
@@ -10,18 +9,17 @@ export default function Home() {
     <div className={styles.page}>
       <header className={styles.topbar}>
         <Link href="/" className={styles.brand}>
-          <Mark className={styles.mark} />
           STEM Center
         </Link>
         {/* reads the session cookie => streams in, the rest of the page stays static */}
-        <Suspense fallback={<span className={styles.meta}>…</span>}>
+        <Suspense fallback={null}>
           <AccountNav />
         </Suspense>
       </header>
 
       <main className={styles.main}>
-        <p className={styles.eyebrow}>Marketplace · coming soon</p>
         <h1 className={styles.title}>Books, equipment and tutoring, passed down through your program.</h1>
+        <p className={styles.description}>The marketplace isn&rsquo;t open yet.</p>
         <Suspense fallback={<div className={styles.ctaSpace} />}>
           <Greeting />
         </Suspense>
@@ -43,7 +41,7 @@ async function AccountNav() {
   }
   return (
     <form action={signOut} className={styles.nav}>
-      <span className={styles.meta}>{user.email}</span>
+      <span className={styles.email}>{user.email}</span>
       <button type="submit" className={styles.navLink}>
         Sign out
       </button>
@@ -57,19 +55,15 @@ async function Greeting() {
     return (
       <div className={styles.cta}>
         <Link href="/sign-up" className={styles.button}>
-          <span>Create an account</span>
-          <span aria-hidden="true">→</span>
-        </Link>
-        <Link href="/sign-in" className={styles.secondary}>
-          I already have one
+          Create an account
         </Link>
       </div>
     );
   }
   return (
-    <dl className={styles.readout}>
+    <dl className={styles.profile}>
       <div>
-        <dt>Signed in</dt>
+        <dt>Name</dt>
         <dd>
           {user.firstName} {user.lastName}
         </dd>
