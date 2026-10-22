@@ -30,20 +30,31 @@ describe("PasswordField", () => {
     expect(toggle.textContent).toBe("Hide");
   });
 
-  test("counts toward 15 characters when choosing a new password", async () => {
+  test("ticks off the password rules as you type a new password", async () => {
     render(<PasswordField isNew />);
     const input = screen.getByLabelText("Password");
+    const met = () => [...document.querySelectorAll("#field-password-hint li")].filter((li) => li.textContent.includes("(done)")).length;
 
-    expect(screen.getByText("0/15")).toBeTruthy();
-    await userEvent.type(input, "violet kettle");
-    expect(screen.getByText("13/15")).toBeTruthy();
+    expect(input.minLength).toBe(8);
     expect(input.getAttribute("autocomplete")).toBe("new-password");
     expect(input.getAttribute("aria-describedby")).toBe("field-password-hint");
+    expect([...document.querySelectorAll("#field-password-hint li")].map((li) => li.textContent.slice(1))).toEqual([
+      "At least 8 characters",
+      "One uppercase letter",
+      "One number",
+      "One special character (e.g. ! @ # $)",
+    ]);
+    expect(met()).toBe(0);
+
+    await userEvent.type(input, "Kettle");
+    expect(met()).toBe(1);
+    await userEvent.type(input, "42!");
+    expect(met()).toBe(4);
   });
 
-  test("has no meter when signing in", () => {
+  test("has no length hint when signing in", () => {
     render(<PasswordField />);
-    expect(screen.queryByText("0/15")).toBeNull();
+    expect(document.getElementById("field-password-hint")).toBeNull();
     expect(screen.getByLabelText("Password").getAttribute("autocomplete")).toBe("current-password");
   });
 });

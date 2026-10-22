@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import * as auth from "@/controller/auth";
-import { Field, Notice, PasswordField, SubmitButton } from "./fields";
+import { PROGRAM_YEARS } from "@/controller/program";
+import { Field, Notice, PasswordField, ProgramField, SubmitButton } from "./fields";
 import styles from "./auth.module.css";
 
 const initial = { status: "idle", values: {}, errors: {} };
@@ -40,7 +41,7 @@ export function SignInForm({ notice }) {
         <PasswordField
           aside={
             <Link href="/forgot-password" className={`${styles.link} ${styles.labelAside}`}>
-              Forgot?
+              Forgot password?
             </Link>
           }
         />
@@ -55,7 +56,7 @@ export function SignInForm({ notice }) {
           {resendState.status === "sent" ? (
             <span>{resendState.message}</span>
           ) : (
-            <button type="submit" className={styles.ghostButton} disabled={resending}>
+            <button type="submit" className={styles.linkButton} disabled={resending}>
               {resending ? "Sending…" : "Send a new confirmation link"}
             </button>
           )}
@@ -118,15 +119,7 @@ export function SignUpForm() {
           />
         </div>
         <div className={`${styles.row} ${styles.rowWide}`}>
-          <Field
-            label="Program"
-            name="program"
-            placeholder="Software Engineering"
-            required
-            maxLength={100}
-            defaultValue={values.program}
-            error={errors.program}
-          />
+          <ProgramField defaultValue={values.program} error={errors.program} />
           <Field label="Year" name="year" error={errors.year}>
             <select
               id="field-year"
@@ -135,7 +128,7 @@ export function SignUpForm() {
               defaultValue={values.year || 1}
               aria-invalid={errors.year ? true : undefined}
             >
-              {[1, 2, 3, 4, 5, 6].map((year) => (
+              {PROGRAM_YEARS.map((year) => (
                 <option key={year} value={year}>
                   {year}
                 </option>
@@ -165,7 +158,7 @@ function CheckInbox({ email, message }) {
   return (
     <div className={styles.form}>
       <Notice tone="success">{message}</Notice>
-      <p className={styles.lede}>
+      <p className={styles.description}>
         We sent it to <strong>{email}</strong>. The link expires in 24 hours. Check your junk folder if it
         doesn&rsquo;t show up in a minute.
       </p>
@@ -174,7 +167,7 @@ function CheckInbox({ email, message }) {
         {state.status === "sent" ? (
           <span>Sent again.</span>
         ) : (
-          <button type="submit" className={styles.ghostButton} disabled={pending}>
+          <button type="submit" className={styles.linkButton} disabled={pending}>
             {pending ? "Sending…" : "Resend the link"}
           </button>
         )}
@@ -191,10 +184,7 @@ export function ConfirmEmailForm({ token }) {
       <div className={styles.form}>
         <Notice tone="success">{state.message}</Notice>
         <Link href="/sign-in" className={styles.button}>
-          <span>Sign in</span>
-          <span className={styles.buttonArrow} aria-hidden="true">
-            →
-          </span>
+          Sign in
         </Link>
       </div>
     );
@@ -246,9 +236,8 @@ export function ForgotPasswordForm() {
         </SubmitButton>
       </form>
       <p className={styles.alt}>
-        Remembered it?{" "}
         <Link href="/sign-in" className={styles.link}>
-          Sign in
+          Back to sign in
         </Link>
       </p>
     </>

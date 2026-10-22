@@ -1,15 +1,4 @@
-import { Martian_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
-
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
-  subsets: ["latin"],
-});
-
-const martian = Martian_Mono({
-  variable: "--font-martian",
-  subsets: ["latin"],
-});
 
 export const metadata = {
   title: {
@@ -21,8 +10,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${martian.variable}`}>
-      <body>{children}</body>
+    <html lang="en">
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

@@ -4,7 +4,7 @@ import { confirmEmail, createAccount, emailLink, signIn, signUp, uniqueEmail, un
 test("a student signs up, confirms their email, signs in and out", async ({ page }) => {
   const user = { email: uniqueEmail(), password: uniquePassword() };
 
-  await signUp(page, { ...user, firstName: "Grace", lastName: "Hopper", program: "Computer Science", year: "3" });
+  await signUp(page, { ...user, firstName: "Grace", lastName: "Hopper", program: "Computer Science (HBSc)", year: "3" });
   await expect(page.getByText("Check your school inbox")).toBeVisible();
   await expect(page.getByText(user.email)).toBeVisible();
 
@@ -68,7 +68,7 @@ test("a forgotten password can be reset from the emailed link", async ({ page })
   const user = await createAccount(page);
 
   await page.goto("/sign-in");
-  await page.getByRole("link", { name: "Forgot?" }).click();
+  await page.getByRole("link", { name: "Forgot password?" }).click();
   await expect(page).toHaveURL("/forgot-password");
   await page.getByLabel("School email", { exact: true }).fill(user.email);
   await page.getByRole("button", { name: "Send reset link" }).click();

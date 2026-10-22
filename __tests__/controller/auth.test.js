@@ -69,7 +69,7 @@ describe("signUp", () => {
     lastName: "Lovelace",
     program: "Software Engineering",
     year: "2",
-    password: "violet kettle under glass",
+    password: "Violet-kettle-42",
   };
 
   test("sends a trimmed profile with a numeric year", async () => {
@@ -77,10 +77,40 @@ describe("signUp", () => {
 
     const state = await signUp(null, form(fields));
     expect(User.register).toHaveBeenCalledWith(
-      { ...fields, firstName: "Ada", year: 2 },
+      { ...fields, firstName: "Ada", program: "Software Engineering (BEng)", year: 2 },
       "203.0.113.7"
     );
     expect(state.status).toBe("sent");
+    expect(state.values.password).toBeUndefined();
+  });
+
+  test("only accepts a program from the bank", async () => {
+    const state = await signUp(null, form({ ...fields, program: "Underwater Basket Weaving" }));
+    expect(User.register).not.toHaveBeenCalled();
+    expect(state.status).toBe("error");
+    expect(state.errors).toEqual({ program: "Choose your program from the list." });
+    expect(state.values.program).toBe("Underwater Basket Weaving");
+  });
+
+  test("falls back to the typed program text when the picker hadn't hydrated", async () => {
+    User.register.mockResolvedValue({ message: "Check your school inbox" });
+
+    await signUp(null, form({ ...fields, program: "", programQuery: "computer science (hbsc)" }));
+    expect(User.register.mock.calls[0][0].program).toBe("Computer Science (HBSc)");
+  });
+
+  test("only accepts years 1 to 4", async () => {
+    for (const year of ["0", "5", "6", ""]) {
+      const state = await signUp(null, form({ ...fields, year }));
+      expect(state.errors).toEqual({ year: "Choose a year from 1 to 4." });
+    }
+    expect(User.register).not.toHaveBeenCalled();
+  });
+
+  test("checks the password rules before calling the backend", async () => {
+    const state = await signUp(null, form({ ...fields, password: "short1!" }));
+    expect(User.register).not.toHaveBeenCalled();
+    expect(state.errors).toEqual({ password: "Password needs at least 8 characters and one uppercase letter." });
     expect(state.values.password).toBeUndefined();
   });
 
@@ -107,6 +137,15 @@ test("signOut revokes the token on the backend, clears the cookie, and goes to s
 test("resetPassword sends people to sign in with a success flag", async () => {
   User.resetPassword.mockResolvedValue({});
 
-  await expect(resetPassword(null, form({ token: "tok", password: "pw" }))).rejects.toThrow("REDIRECT /sign-in?reset=1");
+  await expect(resetPassword(null, form({ token: "tok", password: "Violet-kettle-42" }))).rejects.toThrow(
+    "REDIRECT /sign-in?reset=1"
+  );
+  expect(User.resetPassword).toHaveBeenCalledWith("tok", "Violet-kettle-42", "203.0.113.7");
   expect(redirect).toHaveBeenCalledWith("/sign-in?reset=1");
+});
+
+test("resetPassword checks the password rules before calling the backend", async () => {
+  const state = await resetPassword(null, form({ token: "tok", password: "Password1" }));
+  expect(User.resetPassword).not.toHaveBeenCalled();
+  expect(state.errors).toEqual({ password: "Password needs one special character (e.g. ! @ # $)." });
 });

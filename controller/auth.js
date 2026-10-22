@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { User } from "@/model/user";
 import { Session } from "@/model/session";
 import { ApiError } from "@/model/api";
+import { checkPassword } from "@/controller/password";
+import { findProgram, PROGRAM_YEARS } from "@/controller/program";
 
 export async function signIn(prevState, formData) {
     const email = String(formData.get("email") ?? "").trim();
@@ -25,19 +27,28 @@ export async function signIn(prevState, formData) {
 }
 
 export async function signUp(prevState, formData) {
+    const typedProgram = String(formData.get("program") || formData.get("programQuery") || "").trim();
+    const program = findProgram(typedProgram);
     const values = {
         email: String(formData.get("email") ?? "").trim(),
         firstName: String(formData.get("firstName") ?? "").trim(),
         lastName: String(formData.get("lastName") ?? "").trim(),
-        program: String(formData.get("program") ?? "").trim(),
+        program: program?.label ?? typedProgram,
         year: Number(formData.get("year")),
     };
 
+    const password = String(formData.get("password") ?? "");
+    const errors = {};
+    if (!program) errors.program = "Choose your program from the list.";
+    if (!PROGRAM_YEARS.includes(values.year)) errors.year = "Choose a year from 1 to 4.";
+    const passwordError = checkPassword(password);
+    if (passwordError) errors.password = passwordError;
+    if (Object.keys(errors).length) {
+        return { status: "error", message: Object.values(errors)[0], errors, values };
+    }
+
     try {
-        const { message } = await User.register(
-            { ...values, password: String(formData.get("password") ?? "") },
-            await clientIp()
-        );
+        const { message } = await User.register({ ...values, password }, await clientIp());
         return { status: "sent", message, values };
     } catch (err) {
         return failure(err, values);
@@ -83,12 +94,14 @@ export async function forgotPassword(prevState, formData) {
 }
 
 export async function resetPassword(prevState, formData) {
+    const password = String(formData.get("password") ?? "");
+    const passwordError = checkPassword(password);
+    if (passwordError) {
+        return { status: "error", message: passwordError, errors: { password: passwordError } };
+    }
+
     try {
-        await User.resetPassword(
-            String(formData.get("token") ?? ""),
-            String(formData.get("password") ?? ""),
-            await clientIp()
-        );
+        await User.resetPassword(String(formData.get("token") ?? ""), password, await clientIp());
     } catch (err) {
         return failure(err);
     }
