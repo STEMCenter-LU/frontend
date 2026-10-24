@@ -2,12 +2,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { SignInForm, SignUpForm } from "@/app/_components/forms";
+import { DevSignIn, SignInForm, SignUpForm } from "@/app/_components/forms";
 import { Notice, ProgramField } from "@/app/_components/fields";
-import { resendVerification, signIn, signUp } from "@/controller/auth";
+import { devSignIn, resendVerification, signIn, signUp } from "@/controller/auth";
 
 vi.mock("@/controller/auth", () => ({
   signIn: vi.fn(),
+  devSignIn: vi.fn(),
   signUp: vi.fn(),
   resendVerification: vi.fn(),
   confirmEmail: vi.fn(),
@@ -123,6 +124,23 @@ describe("ProgramField", () => {
     expect(container.querySelector('input[name="program"]').value).toBe("Electrical and Computer Engineering (PhD)");
   });
 
+  test("tabbing away picks the program when the text narrows to just one", async () => {
+    const { container } = render(<ProgramField />);
+    const hidden = container.querySelector('input[name="program"]');
+
+    await userEvent.type(screen.getByRole("combobox"), "soft");
+    await userEvent.tab();
+    expect(hidden.value).toBe("Software Engineering (BEng)");
+  });
+
+  test("tabbing away picks nothing when the text still matches several", async () => {
+    const { container } = render(<ProgramField />);
+
+    await userEvent.type(screen.getByRole("combobox"), "computer");
+    await userEvent.tab();
+    expect(container.querySelector('input[name="program"]').value).toBe("");
+  });
+
   test("leaves the program empty until one is picked, and clears it when the text changes", async () => {
     const { container } = render(<ProgramField defaultValue="Software Engineering (BEng)" />);
     const hidden = container.querySelector('input[name="program"]');
@@ -163,5 +181,29 @@ describe("SignInForm", () => {
   test("shows a notice passed in by the page, e.g. after a reset", () => {
     render(<SignInForm notice={<Notice tone="success">Password updated.</Notice>} />);
     expect(screen.getByRole("status").textContent).toBe("Password updated.");
+  });
+});
+
+describe("DevSignIn", () => {
+  test("offers one button per role", () => {
+    render(<DevSignIn />);
+    const buttons = screen.getAllByRole("button").map((button) => button.textContent);
+    expect(buttons).toEqual(["Student", "Moderator", "QA", "Admin"]);
+  });
+
+  test("sends the clicked button's role", async () => {
+    devSignIn.mockResolvedValue({ status: "idle", values: {}, errors: {} });
+    render(<DevSignIn />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Admin" }));
+    expect(Object.fromEntries(devSignIn.mock.calls[0][1])).toEqual({ role: "admin" });
+  });
+
+  test("shows why it couldn't sign in", async () => {
+    devSignIn.mockResolvedValue({ status: "error", message: "Dev sign-in is off." });
+    render(<DevSignIn />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Student" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Dev sign-in is off.");
   });
 });

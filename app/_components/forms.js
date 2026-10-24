@@ -20,6 +20,14 @@ const resendVerification = replayable(auth.resendVerification);
 const confirmEmail = replayable(auth.confirmEmail);
 const forgotPassword = replayable(auth.forgotPassword);
 const resetPassword = replayable(auth.resetPassword);
+const devSignIn = replayable(auth.devSignIn);
+
+const DEV_ROLES = [
+  { role: "student", label: "Student" },
+  { role: "moderator", label: "Moderator" },
+  { role: "qa", label: "QA" },
+  { role: "admin", label: "Admin" },
+];
 
 export function SignInForm({ notice }) {
   const [state, action, pending] = useActionState(signIn, initial);
@@ -77,6 +85,32 @@ export function SignInForm({ notice }) {
   );
 }
 
+// development only (the sign-in page renders it under `next dev`): one click signs in as a seeded
+// Computer Science student at Lakehead's STEM Hub, the clicked button's role is sent with the form
+export function DevSignIn() {
+  const [state, action, pending] = useActionState(devSignIn, initial);
+
+  return (
+    <form action={action} className={styles.dev} aria-labelledby="dev-sign-in">
+      <h2 id="dev-sign-in" className={styles.devTitle}>
+        Developer sign-in
+      </h2>
+      <p className={styles.devDescription}>
+        Skip the account and sign in as a Computer Science (HBSc) student at Lakehead&rsquo;s STEM Hub. Only shown in
+        development.
+      </p>
+      {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
+      <div className={styles.devRoles}>
+        {DEV_ROLES.map(({ role, label }) => (
+          <button key={role} type="submit" name="role" value={role} className={styles.devButton} disabled={pending}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </form>
+  );
+}
+
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUp, initial);
   const errors = state.errors ?? {};
@@ -122,8 +156,8 @@ export function SignUpForm() {
             error={errors.lastName}
           />
         </div>
-        <div className={`${styles.row} ${styles.rowWide}`}>
-          <ProgramField defaultValue={values.program} error={errors.program} />
+        <ProgramField defaultValue={values.program} error={errors.program} />
+        <div className={styles.row}>
           <Field label="Year" name="year" error={errors.year}>
             <select
               id="field-year"

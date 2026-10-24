@@ -6,6 +6,17 @@ import data from "@/model/data/electives.json";
 // server-only: ~2,400 courses, too big to ship to the browser
 
 const code = (course) => `${course.subject} ${course.number}`;
+const key = (courseCode) => courseCode.trim().replace(/\s+/g, " ").toLowerCase();
+
+// "anthropology 1032" => ["B", "C"], built once
+const typesByCode = new Map();
+for (const type of data.types) {
+    for (const course of type.courses) {
+        const k = key(code(course));
+        if (!typesByCode.has(k)) typesByCode.set(k, new Set());
+        typesByCode.get(k).add(type.id);
+    }
+}
 
 export const Elective = {
     // e.g. "Lakehead 2026-2027", plus where and when the lists were copied from
@@ -26,7 +37,6 @@ export const Elective = {
 
     // a course can count for more than one type, e.g. "Anthropology 1032" => ["B", "C"]
     typesOf(courseCode) {
-        const wanted = courseCode.trim().replace(/\s+/g, " ").toLowerCase();
-        return data.types.filter((t) => t.courses.some((c) => code(c).toLowerCase() === wanted)).map((t) => t.id);
+        return [...(typesByCode.get(key(courseCode)) ?? [])];
     },
 };

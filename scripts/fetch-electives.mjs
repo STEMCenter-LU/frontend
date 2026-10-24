@@ -1,22 +1,31 @@
-// Rebuilds model/data/electives.json from Lakehead's undergraduate calendar (Course Categories => Type A–E).
+// Rebuilds model/data/electives.json from Lakehead's undergraduate calendar (Courses => Course Categories => Type A–E).
 // Run once a year when the new calendar is published:
 //   node scripts/fetch-electives.mjs [catalogId]
-// Find the current catalogId in the calendar URL at https://navigator.lakeheadu.ca (2026-2027 is 35).
+// Without a catalogId it uses the calendar navigator.lakeheadu.ca opens on (the current one; 2026-2027 is 35).
 import { execFile } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 
-const CATALOG_ID = process.argv[2] ?? "35";
 const BASE = "https://navigator.lakeheadu.ca/Catalog/ViewCatalog.aspx?pageid=viewcatalog&loaduseredits=True";
 const OUT = new URL("../model/data/electives.json", import.meta.url);
 
 // curl, not fetch: the calendar server sends an incomplete certificate chain that Node rejects
-async function page(query) {
-  const { stdout } = await promisify(execFile)("curl", ["-sSfL", `${BASE}&catalogid=${CATALOG_ID}&${query}`], {
-    maxBuffer: 16 * 1024 * 1024,
-  });
+async function get(url) {
+  const { stdout } = await promisify(execFile)("curl", ["-sSfL", url], { maxBuffer: 16 * 1024 * 1024 });
   return stdout;
 }
+
+// chapter ids change with every calendar, so each page is found by its link text
+function chapterLink(html, linkText) {
+  for (const [, chapterId, label] of html.matchAll(/chapterid=(\d+)[^"]*"[^>]*>([^<]+)</g)) {
+    if (linkText.test(text(label))) return chapterId;
+  }
+  throw new Error(`no "${linkText.source}" link found; has the calendar layout changed?`);
+}
+
+const CATALOG_ID = process.argv[2] ?? (await get(BASE)).match(/catalogid=(\d+)/)?.[1];
+if (!CATALOG_ID) throw new Error("couldn't find the current calendar; pass its catalogId");
+const page = (query) => get(`${BASE}&catalogid=${CATALOG_ID}&${query}`);
 
 const text = (html) =>
   html
@@ -36,8 +45,10 @@ function cell(html) {
   return text(raw.replace(/,(?=[^\s",])/g, " "));
 }
 
-// "Course Categories" chapter links to one chapter per Type
-const categories = await page("chapterid=12404");
+// home => Courses => Course Categories, which links to one chapter per Type
+const coursesId = chapterLink(await page(""), /^Courses$/);
+const categoriesId = chapterLink(await page(`chapterid=${coursesId}`), /Special Categories|Course Categories/);
+const categories = await page(`chapterid=${categoriesId}`);
 const calendar = text(categories.match(/Lakehead (\d{4}-\d{4})/)?.[0] ?? "");
 const typeLinks = [...categories.matchAll(/chapterid=(\d+)[^"]*"[^>]*>\s*Type ([A-E]): ([^<]+)</g)];
 if (typeLinks.length !== 5) throw new Error(`expected 5 Type links, found ${typeLinks.length}; has the calendar layout changed?`);
@@ -65,7 +76,7 @@ for (const [, chapterId, id, name] of typeLinks) {
 
 const data = {
   calendar,
-  source: `https://navigator.lakeheadu.ca/Catalog/ViewCatalog.aspx?pageid=viewcatalog&catalogid=${CATALOG_ID}&chapterid=12404&loaduseredits=True`,
+  source: `${BASE}&catalogid=${CATALOG_ID}&chapterid=${categoriesId}`,
   retrieved: new Date().toISOString().slice(0, 10),
   types,
 };

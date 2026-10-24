@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ResetPasswordForm } from "../../_components/forms";
-import styles from "../../_components/auth.module.css";
+import { ResetPasswordForm } from "@/app/_components/forms";
+import styles from "@/app/_components/auth.module.css";
 
 export const metadata = { title: "Choose a new password" };
 

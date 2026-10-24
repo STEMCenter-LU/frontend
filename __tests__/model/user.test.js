@@ -11,6 +11,7 @@ test.each([
   ["verifyEmail", ["tok", "1.2.3.4"], "/auth/verify-email", { method: "POST", body: { token: "tok" }, forwardedFor: "1.2.3.4" }],
   ["resendVerification", ["a@lakeheadu.ca"], "/auth/resend-verification", { method: "POST", body: { email: "a@lakeheadu.ca" } }],
   ["login", ["a@lakeheadu.ca", "pw", "1.2.3.4"], "/auth/login", { method: "POST", body: { email: "a@lakeheadu.ca", password: "pw" }, forwardedFor: "1.2.3.4" }],
+  ["devLogin", ["admin"], "/auth/dev-login", { method: "POST", body: { role: "admin" } }],
   ["logout", ["jwt"], "/auth/logout", { method: "POST", token: "jwt" }],
   ["forgotPassword", ["a@lakeheadu.ca"], "/auth/forgot-password", { method: "POST", body: { email: "a@lakeheadu.ca" } }],
   ["resetPassword", ["tok", "pw"], "/auth/reset-password", { method: "POST", body: { token: "tok", password: "pw" } }],

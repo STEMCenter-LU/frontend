@@ -29,6 +29,26 @@ export async function signIn(prevState, formData) {
     redirect("/");
 }
 
+// development only: signs in as the backend's seeded Computer Science student for the chosen role, no account needed
+// the buttons only render under `next dev`, this check stops a hand-made POST to the action in any other build
+export async function devSignIn(prevState, formData) {
+    if (process.env.NODE_ENV !== "development") {
+        throw new Error("Dev sign-in is only available in development");
+    }
+
+    try {
+        const { token } = await User.devLogin(String(formData.get("role") ?? "student"));
+        await Session.setToken(token);
+    } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+            return { status: "error", message: "Dev sign-in is off. Set DEV_LOGIN=true in the backend's .env." };
+        }
+        return failure(err);
+    }
+
+    redirect("/");
+}
+
 export async function signUp(prevState, formData) {
     // programQuery is the search box's own text, used when a submit lands before the picker hydrates
     const typedProgram = String(formData.get("program") || formData.get("programQuery") || "").trim();

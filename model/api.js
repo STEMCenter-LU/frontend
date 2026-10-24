@@ -2,6 +2,8 @@ import "server-only";
 
 // base URL of the separate backend, set API_URL in .env.local
 const API_URL = process.env.API_URL;
+// a backend that hangs fails the request instead of leaving the form spinning forever
+const TIMEOUT_MS = 10_000;
 
 // error carrying the backend's HTTP status so controllers can react to it (e.g. 404),
 // plus per-field messages and a machine-readable code when the backend sends them
@@ -31,6 +33,7 @@ export async function apiRequest(path, { method = "GET", body, token, forwardedF
         method,
         headers,
         body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
     // 204 No Content => nothing to parse

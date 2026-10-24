@@ -114,10 +114,9 @@ export function findProgram(value) {
     const q = normalize(value);
     if (!q) return null;
 
-    const programs = Program.all();
-    const exact = programs.find((p) => normalize(p.label) === q || p.id === String(value).trim());
+    const exact = Program.findById(String(value).trim()) ?? Program.all().find((p) => normalize(p.label) === q);
     if (exact) return exact;
 
-    const byName = programs.filter((p) => normalize(p.name) === q);
+    const byName = Program.all().filter((p) => normalize(p.name) === q);
     return byName.length === 1 ? byName[0] : null;
 }

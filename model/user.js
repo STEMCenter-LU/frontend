@@ -2,7 +2,7 @@ import "server-only";
 import { apiRequest } from "@/model/api";
 
 // user model => talks to the backend's /auth and /users endpoints
-// password hashing and validation happen in the backend, never here
+// password hashing happens in the backend, which also has the final say on validation
 export const User = {
     register(profile, forwardedFor) {
         return apiRequest("/auth/register", { method: "POST", body: profile, forwardedFor });
@@ -19,6 +19,12 @@ export const User = {
     // backend returns { token, user } on success
     login(email, password, forwardedFor) {
         return apiRequest("/auth/login", { method: "POST", body: { email, password }, forwardedFor });
+    },
+
+    // development only, the backend 404s unless it runs with DEV_LOGIN=true
+    // backend returns { token, user } for its seeded dev account with this role
+    devLogin(role) {
+        return apiRequest("/auth/dev-login", { method: "POST", body: { role } });
     },
 
     logout(token) {

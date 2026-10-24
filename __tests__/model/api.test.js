@@ -47,6 +47,12 @@ describe("apiRequest", () => {
     expect(init.headers).toEqual({ Accept: "application/json" });
   });
 
+  test("gives up on a backend that doesn't answer", async () => {
+    const fetch = mockFetch(200, {});
+    await apiRequest("/users/me");
+    expect(fetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+
   test("returns null for 204 No Content", async () => {
     mockFetch(204);
     expect(await apiRequest("/auth/logout", { method: "POST" })).toBeNull();
