@@ -1,6 +1,7 @@
 import "server-only";
 
 const API_URL = process.env.API_URL;
+const TIMEOUT_MS = 10_000;
 
 export class ApiError extends Error {
     constructor(message, status, { errors, code } = {}) {
@@ -26,6 +27,7 @@ export async function apiRequest(path, { method = "GET", body, token, forwardedF
         method,
         headers,
         body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
     const data = res.status === 204 ? null : await res.json().catch(() => null);

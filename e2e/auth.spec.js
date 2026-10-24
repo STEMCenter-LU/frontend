@@ -115,3 +115,10 @@ test("a form submitted before the page's JavaScript has loaded still goes throug
   await expect(page.getByLabel("School email", { exact: true })).toHaveValue("nobody@lakeheadu.ca");
   await expect(page).toHaveURL("/sign-in");
 });
+
+test("a production build has no dev sign-in", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Developer sign-in" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Admin" })).toHaveCount(0);
+});

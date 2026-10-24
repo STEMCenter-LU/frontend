@@ -96,10 +96,11 @@ export function ProgramField({ label = "Program", name = "program", error, defau
   const groups = searchPrograms(selected && query === selected.label ? "" : query);
   const options = groups.flatMap((group) => group.programs);
   const activeProgram = open ? options[active] : undefined;
+  const activeId = activeProgram ? optionId(activeProgram) : undefined;
 
   useEffect(() => {
-    if (activeProgram) document.getElementById(optionId(activeProgram))?.scrollIntoView?.({ block: "nearest" });
-  });
+    if (activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" });
+  }, [activeId]);
 
   function choose(program) {
     setSelected(program);
@@ -137,7 +138,8 @@ export function ProgramField({ label = "Program", name = "program", error, defau
 
   function onBlur() {
     setOpen(false);
-    const match = !selected && findProgram(query);
+    if (selected) return;
+    const match = findProgram(query) ?? (query.trim() && options.length === 1 ? options[0] : null);
     if (match) choose(match);
   }
 
@@ -154,7 +156,7 @@ export function ProgramField({ label = "Program", name = "program", error, defau
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls={listId}
-          aria-activedescendant={activeProgram ? optionId(activeProgram) : undefined}
+          aria-activedescendant={activeId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           autoComplete="off"

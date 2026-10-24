@@ -1,5 +1,5 @@
-import { ForgotPasswordForm } from "../../_components/forms";
-import styles from "../../_components/auth.module.css";
+import { ForgotPasswordForm } from "@/app/_components/forms";
+import styles from "@/app/_components/auth.module.css";
 
 export const metadata = { title: "Reset your password" };
 

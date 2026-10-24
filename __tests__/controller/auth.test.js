@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { redirect } from "next/navigation";
-import { resetPassword, signIn, signOut, signUp } from "@/controller/auth";
+import { devSignIn, resetPassword, signIn, signOut, signUp } from "@/controller/auth";
 import { User } from "@/model/user";
 import { Session } from "@/model/session";
 import { ApiError } from "@/model/api";
@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 vi.mock("@/model/user", () => ({
-  User: { login: vi.fn(), register: vi.fn(), logout: vi.fn(), resetPassword: vi.fn() },
+  User: { login: vi.fn(), devLogin: vi.fn(), register: vi.fn(), logout: vi.fn(), resetPassword: vi.fn() },
 }));
 vi.mock("@/model/session", () => ({
   Session: { getToken: vi.fn(), setToken: vi.fn(), clear: vi.fn() },
@@ -59,6 +59,36 @@ describe("signIn", () => {
 
     const state = await signIn(null, form({ email: "ada@lakeheadu.ca", password: "pw" }));
     expect(state.message).toMatch(/Can't reach STEM Center/);
+  });
+});
+
+describe("devSignIn", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  test("signs in as the dev account for the clicked role and goes home", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    User.devLogin.mockResolvedValue({ token: "jwt" });
+
+    await expect(devSignIn(null, form({ role: "admin" }))).rejects.toThrow("REDIRECT /");
+    expect(User.devLogin).toHaveBeenCalledWith("admin");
+    expect(Session.setToken).toHaveBeenCalledWith("jwt");
+  });
+
+  test("says how to switch it on when the backend has it off", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    User.devLogin.mockRejectedValue(new ApiError("Not found", 404));
+
+    const state = await devSignIn(null, form({ role: "student" }));
+    expect(state).toEqual({ status: "error", message: "Dev sign-in is off. Set DEV_LOGIN=true in the backend's .env." });
+    expect(Session.setToken).not.toHaveBeenCalled();
+  });
+
+  test.each(["production", "test"])("refuses to run when NODE_ENV is %s", async (nodeEnv) => {
+    vi.stubEnv("NODE_ENV", nodeEnv);
+
+    await expect(devSignIn(null, form({ role: "admin" }))).rejects.toThrow("only available in development");
+    expect(User.devLogin).not.toHaveBeenCalled();
+    expect(Session.setToken).not.toHaveBeenCalled();
   });
 });
 

@@ -1,5 +1,5 @@
-import { SignUpForm } from "../../_components/forms";
-import styles from "../../_components/auth.module.css";
+import { SignUpForm } from "@/app/_components/forms";
+import styles from "@/app/_components/auth.module.css";
 
 export const metadata = { title: "Create an account" };
 

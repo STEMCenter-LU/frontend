@@ -18,6 +18,10 @@ export const User = {
         return apiRequest("/auth/login", { method: "POST", body: { email, password }, forwardedFor });
     },
 
+    devLogin(role) {
+        return apiRequest("/auth/dev-login", { method: "POST", body: { role } });
+    },
+
     logout(token) {
         return apiRequest("/auth/logout", { method: "POST", token });
     },

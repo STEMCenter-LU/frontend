@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { SignInForm } from "../../_components/forms";
-import { Notice } from "../../_components/fields";
-import styles from "../../_components/auth.module.css";
+import { DevSignIn, SignInForm } from "@/app/_components/forms";
+import { Notice } from "@/app/_components/fields";
+import styles from "@/app/_components/auth.module.css";
 
 export const metadata = { title: "Sign in" };
 
@@ -16,6 +16,7 @@ export default function SignInPage({ searchParams }) {
           </Suspense>
         }
       />
+      {process.env.NODE_ENV === "development" && <DevSignIn />}
     </>
   );
 }

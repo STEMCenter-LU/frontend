@@ -50,10 +50,6 @@
   .row {
     grid-template-columns: 1fr 1fr;
   }
-
-  .rowWide {
-    grid-template-columns: 1fr 96px;
-  }
 }
 
 .field {
@@ -223,6 +219,63 @@ select.input {
   margin-top: 24px;
   font-size: 14px;
   color: var(--muted);
+}
+
+.dev {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 16px;
+  border: 1px dashed var(--input-border);
+  border-radius: var(--radius);
+}
+
+.devTitle {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.devDescription {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.devRoles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 480px) {
+  .devRoles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.devButton {
+  height: 36px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.devButton:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.devButton:disabled {
+  opacity: 0.65;
+  cursor: default;
 }
 
 .combobox {

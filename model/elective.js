@@ -2,6 +2,16 @@ import "server-only";
 import data from "@/model/data/electives.json";
 
 const code = (course) => `${course.subject} ${course.number}`;
+const key = (courseCode) => courseCode.trim().replace(/\s+/g, " ").toLowerCase();
+
+const typesByCode = new Map();
+for (const type of data.types) {
+    for (const course of type.courses) {
+        const k = key(code(course));
+        if (!typesByCode.has(k)) typesByCode.set(k, new Set());
+        typesByCode.get(k).add(type.id);
+    }
+}
 
 export const Elective = {
     calendar() {
@@ -18,7 +28,6 @@ export const Elective = {
     },
 
     typesOf(courseCode) {
-        const wanted = courseCode.trim().replace(/\s+/g, " ").toLowerCase();
-        return data.types.filter((t) => t.courses.some((c) => code(c).toLowerCase() === wanted)).map((t) => t.id);
+        return [...(typesByCode.get(key(courseCode)) ?? [])];
     },
 };

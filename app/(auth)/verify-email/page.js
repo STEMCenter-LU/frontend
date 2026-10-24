@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ConfirmEmailForm } from "../../_components/forms";
-import styles from "../../_components/auth.module.css";
+import { ConfirmEmailForm } from "@/app/_components/forms";
+import styles from "@/app/_components/auth.module.css";
 
 export const metadata = { title: "Confirm your email" };
 

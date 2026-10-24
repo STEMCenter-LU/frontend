@@ -26,6 +26,24 @@ export async function signIn(prevState, formData) {
     redirect("/");
 }
 
+export async function devSignIn(prevState, formData) {
+    if (process.env.NODE_ENV !== "development") {
+        throw new Error("Dev sign-in is only available in development");
+    }
+
+    try {
+        const { token } = await User.devLogin(String(formData.get("role") ?? "student"));
+        await Session.setToken(token);
+    } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+            return { status: "error", message: "Dev sign-in is off. Set DEV_LOGIN=true in the backend's .env." };
+        }
+        return failure(err);
+    }
+
+    redirect("/");
+}
+
 export async function signUp(prevState, formData) {
     const typedProgram = String(formData.get("program") || formData.get("programQuery") || "").trim();
     const program = findProgram(typedProgram);
