@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
 import Link from "next/link";
 import * as auth from "@/controller/auth";
-import { PROGRAM_YEARS } from "@/controller/program";
+import { studyYears } from "@/controller/program";
 import { Field, Notice, PasswordField, ProgramField, SubmitButton } from "./fields";
 import styles from "./auth.module.css";
 
@@ -21,11 +21,10 @@ const devSignIn = replayable(auth.devSignIn);
 const DEV_ROLES = [
   { role: "student", label: "Student" },
   { role: "moderator", label: "Moderator" },
-  { role: "qa", label: "QA" },
   { role: "admin", label: "Admin" },
 ];
 
-export function SignInForm({ notice }) {
+export function SignInForm({ notice, returnTo }) {
   const [state, action, pending] = useActionState(signIn, initial);
   const [resendState, resendAction, resending] = useActionState(resendVerification, initial);
 
@@ -35,6 +34,7 @@ export function SignInForm({ notice }) {
         {state.status === "idle" && notice}
         {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
         {state.status === "unverified" && <Notice>{state.message}</Notice>}
+        {returnTo}
 
         <Field
           label="School email"
@@ -81,7 +81,7 @@ export function SignInForm({ notice }) {
   );
 }
 
-export function DevSignIn() {
+export function DevSignIn({ returnTo }) {
   const [state, action, pending] = useActionState(devSignIn, initial);
 
   return (
@@ -94,6 +94,7 @@ export function DevSignIn() {
         development.
       </p>
       {state.status === "error" && <Notice tone="error">{state.message}</Notice>}
+      {returnTo}
       <div className={styles.devRoles}>
         {DEV_ROLES.map(({ role, label }) => (
           <button key={role} type="submit" name="role" value={role} className={styles.devButton} disabled={pending}>
@@ -102,6 +103,59 @@ export function DevSignIn() {
         ))}
       </div>
     </form>
+  );
+}
+
+function StudyYears({ values, errors }) {
+  const years = studyYears();
+  return (
+    <>
+      <YearField
+        label="Started"
+        name="startStudyYear"
+        years={years.start}
+        defaultValue={values.startStudyYear || years.defaultStart}
+        error={errors.startStudyYear}
+      />
+      <YearField
+        label="Expected to finish"
+        name="endStudyYear"
+        years={years.end}
+        defaultValue={values.endStudyYear || years.defaultEnd}
+        error={errors.endStudyYear}
+      />
+    </>
+  );
+}
+
+function StudyYearsPlaceholder() {
+  return (
+    <>
+      <YearField label="Started" name="startStudyYear" years={[]} disabled />
+      <YearField label="Expected to finish" name="endStudyYear" years={[]} disabled />
+    </>
+  );
+}
+
+function YearField({ label, name, years, defaultValue, error, disabled }) {
+  return (
+    <Field label={label} name={name} error={error}>
+      <select
+        id={`field-${name}`}
+        name={name}
+        className={styles.input}
+        defaultValue={defaultValue}
+        disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `field-${name}-error` : undefined}
+      >
+        {years.map((year) => (
+          <option key={year} value={year}>
+            {year}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 }
 
@@ -152,21 +206,9 @@ export function SignUpForm() {
         </div>
         <ProgramField defaultValue={values.program} error={errors.program} />
         <div className={styles.row}>
-          <Field label="Year" name="year" error={errors.year}>
-            <select
-              id="field-year"
-              name="year"
-              className={styles.input}
-              defaultValue={values.year || 1}
-              aria-invalid={errors.year ? true : undefined}
-            >
-              {PROGRAM_YEARS.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <Suspense fallback={<StudyYearsPlaceholder />}>
+            <StudyYears values={values} errors={errors} />
+          </Suspense>
         </div>
         <PasswordField isNew error={errors.password} />
         <SubmitButton pending={pending} pendingLabel="Creating account">

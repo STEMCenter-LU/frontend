@@ -5,11 +5,11 @@ import { PASSWORD_MAX, PASSWORD_MIN, passwordChecklist } from "@/controller/pass
 import { findProgram, searchPrograms } from "@/controller/program";
 import styles from "./auth.module.css";
 
-export function Field({ label, name, error, aside, children, ...inputProps }) {
-  const id = `field-${name}`;
+export function Field({ label, name, error, aside, children, idPrefix = "field", hideLabel = false, ...inputProps }) {
+  const id = `${idPrefix}-${name}`;
   return (
     <div className={styles.field}>
-      <div className={styles.labelRow}>
+      <div className={hideLabel ? styles.srOnly : styles.labelRow}>
         <label className={styles.label} htmlFor={id}>
           {label}
         </label>
@@ -83,7 +83,7 @@ export function PasswordField({ label = "Password", name = "password", error, as
   );
 }
 
-export function ProgramField({ label = "Program", name = "program", error, defaultValue = "" }) {
+export function ProgramField({ label = "Program", name = "program", error, defaultValue = "", hideLabel = false, autoFocus }) {
   const id = `field-${name}`;
   const listId = `${id}-options`;
   const optionId = (program) => `${id}-${program.id}`;
@@ -146,7 +146,7 @@ export function ProgramField({ label = "Program", name = "program", error, defau
   const describedBy = [`${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
 
   return (
-    <Field label={label} name={name} error={error}>
+    <Field label={label} name={name} error={error} hideLabel={hideLabel}>
       <div className={styles.combobox}>
         <input
           id={id}
@@ -165,6 +165,7 @@ export function ProgramField({ label = "Program", name = "program", error, defau
           required
           maxLength={100}
           value={query}
+          autoFocus={autoFocus}
           onChange={onChange}
           onKeyDown={onKeyDown}
           onFocus={() => setOpen(true)}

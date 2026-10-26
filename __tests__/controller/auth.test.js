@@ -29,6 +29,13 @@ function form(fields) {
 beforeEach(() => vi.clearAllMocks());
 
 describe("signIn", () => {
+  test("goes back to the page that sent them to sign in, but never to another site", async () => {
+    User.login.mockResolvedValue({ token: "jwt" });
+
+    await expect(signIn(null, form({ email: "a@lakeheadu.ca", password: "pw", next: "/listings/l1" }))).rejects.toThrow("REDIRECT /listings/l1");
+    await expect(signIn(null, form({ email: "a@lakeheadu.ca", password: "pw", next: "//evil.example" }))).rejects.toThrow(/^REDIRECT \/$/);
+  });
+
   test("stores the session and goes home", async () => {
     User.login.mockResolvedValue({ token: "jwt" });
 
@@ -79,7 +86,7 @@ describe("devSignIn", () => {
     User.devLogin.mockRejectedValue(new ApiError("Not found", 404));
 
     const state = await devSignIn(null, form({ role: "student" }));
-    expect(state).toEqual({ status: "error", message: "Dev sign-in is off. Set DEV_LOGIN=true in the backend's .env." });
+    expect(state).toEqual({ status: "error", message: "Dev sign-in is off: the account service has no dev-login route running." });
     expect(Session.setToken).not.toHaveBeenCalled();
   });
 
@@ -98,20 +105,43 @@ describe("signUp", () => {
     firstName: " Ada ",
     lastName: "Lovelace",
     program: "Software Engineering",
-    year: "2",
+    startStudyYear: "2025",
+    endStudyYear: "2029",
     password: "Violet-kettle-42",
   };
 
-  test("sends a trimmed profile with a numeric year", async () => {
-    User.register.mockResolvedValue({ message: "Check your school inbox" });
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-25T12:00:00"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  test("sends ACCOUNT.md's register body: trimmed, ids for school and program, numeric years", async () => {
+    User.register.mockResolvedValue({ success: true, message: "Check your school inbox" });
 
     const state = await signUp(null, form(fields));
     expect(User.register).toHaveBeenCalledWith(
-      { ...fields, firstName: "Ada", program: "Software Engineering (BEng)", year: 2 },
+      {
+        email: "ada@lakeheadu.ca",
+        password: "Violet-kettle-42",
+        firstName: "Ada",
+        lastName: "Lovelace",
+        school: "lakehead-university",
+        program: "software-engineering-beng",
+        startStudyYear: 2025,
+        endStudyYear: 2029,
+      },
       "203.0.113.7"
     );
     expect(state.status).toBe("sent");
+    expect(state.values.program).toBe("Software Engineering (BEng)");
     expect(state.values.password).toBeUndefined();
+  });
+
+  test("only accepts an email from a listed school", async () => {
+    const state = await signUp(null, form({ ...fields, email: "ada@gmail.com" }));
+    expect(User.register).not.toHaveBeenCalled();
+    expect(state.errors).toEqual({ email: "Use your school email, e.g. name@lakeheadu.ca." });
   });
 
   test("only accepts a program from the bank", async () => {
@@ -126,15 +156,28 @@ describe("signUp", () => {
     User.register.mockResolvedValue({ message: "Check your school inbox" });
 
     await signUp(null, form({ ...fields, program: "", programQuery: "computer science (hbsc)" }));
-    expect(User.register.mock.calls[0][0].program).toBe("Computer Science (HBSc)");
+    expect(User.register.mock.calls[0][0].program).toBe("computer-science-hbsc");
   });
 
-  test("only accepts years 1 to 4", async () => {
-    for (const year of ["0", "5", "6", ""]) {
-      const state = await signUp(null, form({ ...fields, year }));
-      expect(state.errors).toEqual({ year: "Choose a year from 1 to 4." });
+  test("only accepts years the pickers offer", async () => {
+    for (const startStudyYear of ["2017", "2027", ""]) {
+      const state = await signUp(null, form({ ...fields, startStudyYear }));
+      expect(state.errors).toEqual({ startStudyYear: "Choose the year you started." });
+    }
+    for (const endStudyYear of ["2017", "2035", ""]) {
+      const state = await signUp(null, form({ ...fields, endStudyYear }));
+      expect(state.errors).toEqual({ endStudyYear: "Choose the year you expect to finish." });
     }
     expect(User.register).not.toHaveBeenCalled();
+  });
+
+  test("won't finish before starting, but takes alumni", async () => {
+    const backwards = await signUp(null, form({ ...fields, startStudyYear: "2025", endStudyYear: "2024" }));
+    expect(backwards.errors).toEqual({ endStudyYear: "Finish can't be before you started." });
+
+    User.register.mockResolvedValue({ success: true, message: "Check your school inbox" });
+    const alumni = await signUp(null, form({ ...fields, startStudyYear: "2019", endStudyYear: "2023" }));
+    expect(alumni.status).toBe("sent");
   });
 
   test("checks the password rules before calling the backend", async () => {

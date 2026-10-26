@@ -25,11 +25,18 @@ async function fillSignUp() {
   await userEvent.type(screen.getByLabelText("Last name"), "Lovelace");
   await userEvent.type(screen.getByLabelText("Program"), "soft");
   await userEvent.click(screen.getByRole("option", { name: /Software Engineering \(BEng\)/ }));
-  await userEvent.selectOptions(screen.getByLabelText("Year"), "2");
+  await userEvent.selectOptions(screen.getByLabelText("Started"), "2025");
+  await userEvent.selectOptions(screen.getByLabelText("Expected to finish"), "2029");
   await userEvent.type(screen.getByLabelText("Password"), "Violet-kettle-42");
 }
 
 describe("SignUpForm", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-25T12:00:00"));
+  });
+  afterEach(() => vi.useRealTimers());
+
   test("submits every field to the sign-up action", async () => {
     signUp.mockResolvedValue({ status: "idle", values: {}, errors: {} });
     render(<SignUpForm />);
@@ -44,15 +51,17 @@ describe("SignUpForm", () => {
       lastName: "Lovelace",
       program: "Software Engineering (BEng)",
       programQuery: "Software Engineering (BEng)",
-      year: "2",
+      startStudyYear: "2025",
+      endStudyYear: "2029",
       password: "Violet-kettle-42",
     });
   });
 
-  test("only offers years 1 to 4", () => {
+  test("asks for start and finish years, defaulting to a 4-year program starting this year", () => {
     render(<SignUpForm />);
-    const years = [...screen.getByLabelText("Year").options].map((option) => option.value);
-    expect(years).toEqual(["1", "2", "3", "4"]);
+    expect(screen.getByLabelText("Started").value).toBe("2026");
+    expect(screen.getByLabelText("Expected to finish").value).toBe("2030");
+    expect(screen.getByLabelText("Started").options[0].value).toBe("2026");
   });
 
   test("shows field errors from the controller next to the field", async () => {
@@ -188,7 +197,7 @@ describe("DevSignIn", () => {
   test("offers one button per role", () => {
     render(<DevSignIn />);
     const buttons = screen.getAllByRole("button").map((button) => button.textContent);
-    expect(buttons).toEqual(["Student", "Moderator", "QA", "Admin"]);
+    expect(buttons).toEqual(["Student", "Moderator", "Admin"]);
   });
 
   test("sends the clicked button's role", async () => {

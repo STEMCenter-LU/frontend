@@ -33,14 +33,15 @@ function readOutbox() {
   }
 }
 
-export async function signUp(page, { email, password, firstName = "Ada", lastName = "Lovelace", program = "Software Engineering (BEng)", year = "2" }) {
+export async function signUp(page, { email, password, firstName = "Ada", lastName = "Lovelace", program = "Software Engineering (BEng)", startStudyYear, endStudyYear }) {
   await page.goto("/sign-up");
   await page.getByLabel("School email", { exact: true }).fill(email);
   await page.getByLabel("First name", { exact: true }).fill(firstName);
   await page.getByLabel("Last name", { exact: true }).fill(lastName);
   await page.getByRole("combobox", { name: "Program" }).fill(program);
   await page.getByRole("option", { name: program }).click();
-  await page.getByLabel("Year", { exact: true }).selectOption(year);
+  if (startStudyYear) await page.getByLabel("Started", { exact: true }).selectOption(startStudyYear);
+  if (endStudyYear) await page.getByLabel("Expected to finish", { exact: true }).selectOption(endStudyYear);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
 }

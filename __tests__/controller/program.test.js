@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { findProgram, PROGRAM_YEARS, searchPrograms } from "@/controller/program";
+import { findProgram, searchPrograms, studyYears } from "@/controller/program";
 
 const labels = (query) => searchPrograms(query).flatMap((group) => group.programs.map((p) => p.label));
 
@@ -67,6 +67,12 @@ describe("findProgram", () => {
   });
 });
 
-test("years only go up to 4", () => {
-  expect(PROGRAM_YEARS).toEqual([1, 2, 3, 4]);
+test("study years run from 8 years back, starts newest first, finishes up to 8 years ahead", () => {
+  const years = studyYears(new Date("2026-10-25"));
+  expect(years.start[0]).toBe(2026);
+  expect(years.start.at(-1)).toBe(2018);
+  expect(years.end[0]).toBe(2018);
+  expect(years.end.at(-1)).toBe(2034);
+  expect(years.defaultStart).toBe(2026);
+  expect(years.defaultEnd).toBe(2030);
 });

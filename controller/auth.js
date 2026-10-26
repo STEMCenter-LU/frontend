@@ -5,9 +5,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { User } from "@/model/user";
 import { Session } from "@/model/session";
+import { School } from "@/model/school";
 import { ApiError } from "@/model/api";
 import { checkPassword } from "@/controller/password";
-import { findProgram, PROGRAM_YEARS } from "@/controller/program";
+import { findProgram, studyYears } from "@/controller/program";
+import { safeReturnPath } from "@/controller/session";
 
 export async function signIn(prevState, formData) {
     const email = String(formData.get("email") ?? "").trim();
@@ -23,7 +25,7 @@ export async function signIn(prevState, formData) {
         return failure(err, { email });
     }
 
-    redirect("/");
+    redirect(safeReturnPath(formData.get("next")) ?? "/");
 }
 
 export async function devSignIn(prevState, formData) {
@@ -36,12 +38,12 @@ export async function devSignIn(prevState, formData) {
         await Session.setToken(token);
     } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-            return { status: "error", message: "Dev sign-in is off. Set DEV_LOGIN=true in the backend's .env." };
+            return { status: "error", message: "Dev sign-in is off: the account service has no dev-login route running." };
         }
         return failure(err);
     }
 
-    redirect("/");
+    redirect(safeReturnPath(formData.get("next")) ?? "/");
 }
 
 export async function signUp(prevState, formData) {
@@ -52,21 +54,28 @@ export async function signUp(prevState, formData) {
         firstName: String(formData.get("firstName") ?? "").trim(),
         lastName: String(formData.get("lastName") ?? "").trim(),
         program: program?.label ?? typedProgram,
-        year: Number(formData.get("year")),
+        startStudyYear: Number(formData.get("startStudyYear")),
+        endStudyYear: Number(formData.get("endStudyYear")),
     };
 
+    const school = School.findByEmail(values.email);
+    const years = studyYears();
     const password = String(formData.get("password") ?? "");
     const errors = {};
+    if (!school) errors.email = "Use your school email, e.g. name@lakeheadu.ca.";
     if (!program) errors.program = "Choose your program from the list.";
-    if (!PROGRAM_YEARS.includes(values.year)) errors.year = "Choose a year from 1 to 4.";
+    if (!years.start.includes(values.startStudyYear)) errors.startStudyYear = "Choose the year you started.";
+    if (!years.end.includes(values.endStudyYear)) errors.endStudyYear = "Choose the year you expect to finish.";
+    else if (values.endStudyYear < values.startStudyYear) errors.endStudyYear = "Finish can't be before you started.";
     const passwordError = checkPassword(password);
     if (passwordError) errors.password = passwordError;
     if (Object.keys(errors).length) {
         return { status: "error", message: Object.values(errors)[0], errors, values };
     }
 
+    const profile = { ...values, school: school.id, program: program.id, password };
     try {
-        const { message } = await User.register({ ...values, password }, await clientIp());
+        const { message } = await User.register(profile, await clientIp());
         return { status: "sent", message, values };
     } catch (err) {
         return failure(err, values);

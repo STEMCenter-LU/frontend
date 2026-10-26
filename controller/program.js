@@ -1,6 +1,16 @@
 import { Program } from "@/model/program";
 
-export const PROGRAM_YEARS = [1, 2, 3, 4];
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+export function studyYears(now = new Date()) {
+    const thisYear = now.getFullYear();
+    return {
+        start: range(thisYear - 8, thisYear).reverse(),
+        end: range(thisYear - 8, thisYear + 8),
+        defaultStart: thisYear,
+        defaultEnd: thisYear + 4,
+    };
+}
 
 function normalize(value) {
     return String(value ?? "")
