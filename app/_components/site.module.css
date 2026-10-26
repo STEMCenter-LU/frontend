@@ -1,0 +1,72 @@
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.navLink {
+  font: inherit;
+  color: var(--link);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navLink:hover,
+.navLink[aria-current="page"] {
+  text-decoration: underline;
+}
+
+.navLink[aria-current="page"] {
+  color: var(--text);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+/* set apart from the page links, it ends the session rather than going somewhere */
+.signOut {
+  display: flex;
+  margin-left: 8px;
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+
+/* phones: the nav wraps under the brand, tighter so it fits on one line */
+@media (max-width: 520px) {
+  .nav {
+    gap: 12px;
+  }
+
+  .signOut {
+    margin-left: 0;
+    padding-left: 12px;
+  }
+}
