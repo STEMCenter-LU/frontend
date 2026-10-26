@@ -57,6 +57,6 @@ export const User = {
     // edit your own profile, just the fields that change: firstName, lastName, program (id), startStudyYear,
     // endStudyYear, location ("" clears it), availability (seven days); { success, user }
     update(fields, token) {
-        return apiRequest(ACCOUNT, { method: "PUT", body: fields, token });
+        return apiRequest(ACCOUNT, { method: "POST", body: fields, token });
     },
 };
