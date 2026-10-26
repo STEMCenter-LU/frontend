@@ -4,7 +4,7 @@ import { confirmEmail, createAccount, emailLink, signIn, signUp, uniqueEmail, un
 test("a student signs up, confirms their email, signs in and out", async ({ page }) => {
   const user = { email: uniqueEmail(), password: uniquePassword() };
 
-  await signUp(page, { ...user, firstName: "Grace", lastName: "Hopper", program: "Computer Science (HBSc)", year: "3" });
+  await signUp(page, { ...user, firstName: "Grace", lastName: "Hopper", program: "Computer Science (HBSc)", startStudyYear: "2024", endStudyYear: "2028" });
   await expect(page.getByText("Check your school inbox")).toBeVisible();
   await expect(page.getByText(user.email)).toBeVisible();
 
@@ -13,17 +13,25 @@ test("a student signs up, confirms their email, signs in and out", async ({ page
   await signIn(page, user);
 
   await expect(page).toHaveURL("/");
+  const nav = page.getByRole("navigation");
+  await expect(nav.getByRole("link", { name: "Listings", exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "My Listings" })).toBeVisible();
+  await nav.getByRole("link", { name: "Account" }).click();
+
+  await expect(page).toHaveURL("/account");
   const readout = page.locator("dl");
   await expect(readout).toContainText("Grace Hopper");
   await expect(readout).toContainText("Computer Science");
-  await expect(readout).toContainText("3");
-  await expect(readout).toContainText("student");
-  await expect(page.getByText(user.email)).toBeVisible();
+  await expect(readout).toContainText("2024–2028");
+  await expect(readout).toContainText("Student");
+  await expect(readout).toContainText(user.email);
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/sign-in");
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Create an account" })).toBeVisible();
+  await page.goto("/account");
+  await expect(page).toHaveURL("/sign-in");
 });
 
 test("the session cookie is httpOnly and lasts only for the browser session", async ({ page, context }) => {

@@ -5,11 +5,13 @@ import { PASSWORD_MAX, PASSWORD_MIN, passwordChecklist } from "@/controller/pass
 import { findProgram, searchPrograms } from "@/controller/program";
 import styles from "./auth.module.css";
 
-export function Field({ label, name, error, aside, children, ...inputProps }) {
-  const id = `field-${name}`;
+// idPrefix => keeps ids unique when two forms with the same fields are on one page (e.g. the listing modals)
+// hideLabel => the label is only for screen readers, when the field sits next to its own visible name (Account's rows)
+export function Field({ label, name, error, aside, children, idPrefix = "field", hideLabel = false, ...inputProps }) {
+  const id = `${idPrefix}-${name}`;
   return (
     <div className={styles.field}>
-      <div className={styles.labelRow}>
+      <div className={hideLabel ? styles.srOnly : styles.labelRow}>
         <label className={styles.label} htmlFor={id}>
           {label}
         </label>
@@ -86,7 +88,7 @@ export function PasswordField({ label = "Password", name = "password", error, as
 
 // type to narrow the STEM Hub programs, then pick one (ARIA combobox + grouped listbox)
 // submits the picked label as `program`; the typed text goes along as `programQuery` for the controller to check
-export function ProgramField({ label = "Program", name = "program", error, defaultValue = "" }) {
+export function ProgramField({ label = "Program", name = "program", error, defaultValue = "", hideLabel = false, autoFocus }) {
   const id = `field-${name}`;
   const listId = `${id}-options`;
   const optionId = (program) => `${id}-${program.id}`;
@@ -154,7 +156,7 @@ export function ProgramField({ label = "Program", name = "program", error, defau
   const describedBy = [`${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
 
   return (
-    <Field label={label} name={name} error={error}>
+    <Field label={label} name={name} error={error} hideLabel={hideLabel}>
       <div className={styles.combobox}>
         <input
           id={id}
@@ -173,6 +175,7 @@ export function ProgramField({ label = "Program", name = "program", error, defau
           required
           maxLength={100}
           value={query}
+          autoFocus={autoFocus}
           onChange={onChange}
           onKeyDown={onKeyDown}
           onFocus={() => setOpen(true)}

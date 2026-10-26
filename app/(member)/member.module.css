@@ -1,0 +1,1193 @@
+.main {
+  width: 100%;
+  /* room for six listing columns on extra-large screens */
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px 16px 64px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+
+.description {
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.empty {
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.placeholder {
+  min-height: 120px;
+}
+
+/* column counts that divide 12, so My Listings' 12 spaces fill whole rows:
+   phones 2x6, small 3x4, medium 4x3, extra-large 6x2 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+}
+
+@media (min-width: 560px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* My Listings: Current, then Sold below a divider */
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sectionCount {
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.soldSection {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.pageLink {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.pageLink:hover {
+  text-decoration: underline;
+}
+
+.pages .pageLink:last-child {
+  justify-self: end;
+}
+
+.pageCount {
+  color: var(--muted);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* square photo on top, cropped to fill like a marketplace card */
+.cardImage {
+  position: relative;
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--text) 5%, var(--bg));
+}
+
+.cardImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardNoImage {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cardBadge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: rgb(0 0 0 / 0.65);
+  border-radius: 999px;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+}
+
+.card:has(.cardLink:hover) {
+  border-color: var(--accent);
+}
+
+.cardLink {
+  text-decoration: none;
+}
+
+.cardLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.cardLink:focus-visible {
+  outline: none;
+}
+
+.cardLink:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cardButton {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cardTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.price {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.status {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 24px;
+  font-size: 15px;
+}
+
+.profile div {
+  display: contents;
+}
+
+.profile dt {
+  color: var(--muted);
+}
+
+.profile dd {
+  overflow-wrap: anywhere;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+/* My Listings: the Create listing box leads the grid */
+.createItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.createCard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 132px;
+  padding: 16px;
+  font: inherit;
+  color: var(--text);
+  text-align: center;
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.createCard:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+
+.createPlus {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 4px;
+  font-size: 24px;
+  line-height: 1;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.createdNote {
+  font-size: 13px;
+  color: var(--success);
+}
+
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.25);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialogBody {
+  padding: 20px;
+}
+
+.dialogHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.dialogTitle {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dialogClose {
+  width: 32px;
+  height: 32px;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.dialogClose:hover {
+  color: var(--text);
+}
+
+.textarea {
+  height: auto;
+  min-height: 112px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+/* a listing's own link opened directly */
+.listingPage {
+  display: flex;
+  flex-direction: column;
+}
+
+.back {
+  display: block;
+  width: fit-content;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--link);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.listingLoading {
+  min-height: min(70dvh, 640px);
+}
+
+/* one listing, marketplace style: photos left, the rest in a panel on the right; stacked on narrow screens */
+.listingView {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+@media (min-width: 900px) {
+  .listingView {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    height: min(80dvh, 760px);
+  }
+}
+
+.listingMedia {
+  min-height: 0;
+}
+
+.listingInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+}
+
+.listingTitle {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.listingPrice {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.listingListed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.listingListed .status {
+  margin-top: 0;
+}
+
+.listingActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.messageButton {
+  flex: 1;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.listingSection {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.listingHeading {
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.listingDetails {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.listingDetails div {
+  display: contents;
+}
+
+.listingDetails dt {
+  color: var(--muted);
+}
+
+.listingDescription {
+  font-size: 15px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.sellerCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sellerAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.sellerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sellerName {
+  font-weight: 600;
+}
+
+.sellerEmail {
+  font-size: 14px;
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+
+/* the photos: a dark stage, the photo blurred behind it, arrows and thumbnails */
+.gallery {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  background: #18191a;
+}
+
+@media (max-width: 899px) {
+  .gallery {
+    height: min(60dvh, 480px);
+  }
+}
+
+.galleryBackdrop {
+  position: absolute;
+  inset: -40px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(28px) brightness(0.45);
+}
+
+.galleryStage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 16px 72px;
+}
+
+.galleryStage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.galleryEmpty {
+  margin: auto;
+  color: #b0b3b8;
+  font-size: 15px;
+}
+
+.galleryArrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -40px;
+  font: inherit;
+  font-size: 30px;
+  line-height: 1;
+  color: #e4e6eb;
+  background: rgb(255 255 255 / 0.12);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.galleryArrow:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.galleryPrev {
+  left: 12px;
+}
+
+.galleryNext {
+  right: 12px;
+}
+
+.galleryCount {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 2px 10px;
+  font-size: 13px;
+  color: #e4e6eb;
+  background: rgb(0 0 0 / 0.5);
+  border-radius: 999px;
+}
+
+.galleryThumbs {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.galleryThumb {
+  display: block;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.galleryThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galleryThumb[aria-current="true"] {
+  border-color: #e4e6eb;
+  opacity: 1;
+}
+
+/* a listing over the marketplace */
+.listingDialog {
+  width: min(1240px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.listingDialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.listingDialog .listingView {
+  border: 0;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+}
+
+@media (max-width: 899px) {
+  .listingDialog {
+    width: 100vw;
+    height: 100dvh;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  .listingDialog .listingView {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.listingClose {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font: inherit;
+  font-size: 26px;
+  line-height: 1;
+  color: #e4e6eb;
+  background: rgb(0 0 0 / 0.55);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.listingClose:hover {
+  background: rgb(0 0 0 / 0.75);
+}
+
+/* the seller's tools */
+.owner {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.ownerTitle {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.statusPicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.statusCompact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.segmented {
+  display: inline-flex;
+}
+
+.statusForm {
+  display: contents;
+}
+
+.statusOption {
+  height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.statusOption + .statusOption,
+.statusForm + .statusOption {
+  margin-left: -1px;
+}
+
+/* Available opens the row (first button in the form), Sold closes it (the only button outside it) */
+.statusForm > .statusOption:first-of-type {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.segmented > .statusOption {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.statusOption:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.statusOption[aria-pressed="true"] {
+  position: relative;
+  font-weight: 600;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 7%, var(--bg));
+  border-color: var(--input-border);
+  cursor: default;
+}
+
+.statusOption:disabled:not([aria-pressed="true"]) {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.statusError {
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.hint {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ownerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--text);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--bg));
+}
+
+.danger:hover {
+  border-color: var(--danger);
+}
+
+.dangerSolid {
+  color: #fff;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.dangerSolid:hover {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 85%, #000);
+}
+
+.dialogSmall {
+  width: min(420px, calc(100vw - 32px));
+}
+
+.confirmBody {
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* My Listings' manage modal */
+.manageListingTitle {
+  font-weight: 600;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.manageFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.quietDanger {
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--danger);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.quietDanger:hover {
+  text-decoration: underline;
+}
+
+/* Account: each field next to its value, double-click a value to edit it */
+.account {
+  max-width: 720px;
+}
+
+.accountHint {
+  margin: -16px 0 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  border-top: 1px solid var(--border);
+}
+
+.fieldRow {
+  display: contents;
+}
+
+.fieldRow dt,
+.fieldRow dd {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.fieldRow dt {
+  padding-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.fieldRow dd {
+  min-width: 0;
+  font-size: 15px;
+}
+
+@media (max-width: 520px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fieldRow dt {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+.valueText,
+.valueButton {
+  display: block;
+  padding: 6px 8px;
+  margin-left: -8px;
+  overflow-wrap: anywhere;
+  /* the button's hover border, kept on read-only values too so every value lines up */
+  border: 1px solid transparent;
+}
+
+.valueButton {
+  width: calc(100% + 8px);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: text;
+}
+
+.valueButton:hover {
+  background: color-mix(in srgb, var(--text) 4%, var(--bg));
+  border-color: var(--border);
+}
+
+.valuePlaceholder {
+  color: var(--muted);
+}
+
+.saveBar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.saveActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* availability: the week at a glance */
+.availability {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.week {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  font-size: 14px;
+}
+
+.weekDay {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.weekDayName {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.weekConfirm {
+  margin-bottom: 16px;
+}
+
+.weekConfirm .weekDay {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+
+/* availability modal: one block per day */
+.dayList {
+  display: grid;
+  gap: 4px;
+  max-height: min(60dvh, 560px);
+  overflow-y: auto;
+  margin: 0 -4px 4px;
+  padding: 0 4px;
+  list-style: none;
+}
+
+.dayRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.dayHeader {
+  display: flex;
+  align-self: stretch;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dayName {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.dayActions {
+  display: flex;
+  gap: 12px;
+}
+
+.dayEmpty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeSelect {
+  width: 128px;
+  height: 34px;
+  font-size: 14px;
+  /* the select arrow, recentred for the shorter box */
+  background-position: calc(100% - 16px) 14px, calc(100% - 11px) 14px;
+}
+
+.slotRemove {
+  width: 28px;
+  height: 28px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.slotRemove:hover {
+  color: var(--danger);
+}
+
+.textButton {
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--link);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.textButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.textButton:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* the listing form's photos */
+.photoPicker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+}
+
+.photoThumb {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.photoThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoCover {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: rgb(0 0 0 / 0.6);
+  border-radius: 999px;
+}
+
+.photoRemove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  color: #fff;
+  background: rgb(0 0 0 / 0.6);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.photoAdd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  font-size: 12px;
+  color: var(--link);
+  text-align: center;
+  border: 1px dashed var(--input-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.photoAdd span {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.photoAdd:hover {
+  border-color: var(--accent);
+}
+
+input:focus-visible + .photoAdd,
+.photoPicker:has(+ input:focus-visible) .photoAdd {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
