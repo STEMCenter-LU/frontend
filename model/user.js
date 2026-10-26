@@ -42,6 +42,6 @@ export const User = {
     },
 
     update(fields, token) {
-        return apiRequest(ACCOUNT, { method: "PUT", body: fields, token });
+        return apiRequest(ACCOUNT, { method: "POST", body: fields, token });
     },
 };
