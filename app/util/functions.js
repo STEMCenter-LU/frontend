@@ -33,7 +33,6 @@ export async function getUser(token) {
 }
 
 // server only: fetch every user (ADMIN). returns the array, or null if the call fails or the user isn't an admin
-// NOTE: GET /api/v1/account/all isn't in the account service yet, only the mock has it
 export async function getUsers(token) {
     // no token / bad token = not signed in. redirect throws, so nothing after it runs
     const payload = token ? jwt.decode(token) : null;
