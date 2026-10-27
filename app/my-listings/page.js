@@ -3,10 +3,10 @@
 
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import jwt from "jsonwebtoken";
 
 import { getUser } from  "../util/functions"
+import CompactView from "@/app/_components/CompactView";
+import {redirect} from "next/navigation";
 
 export default function MyListingsPage() {
   return (
@@ -19,21 +19,28 @@ export default function MyListingsPage() {
       <Suspense fallback={<p>Loading your listings…</p>}>
         <UserListings />
       </Suspense>
+      <div>
+        <button className="btn btn-primary" onClick={() => redirect("/createListing")}>
+          <p>Create Listing</p>
+        </button>
+      </div>
     </div>
   );
 }
+
 
 // async server component: runs on the server, so the token never reaches the browser
 async function UserListings() {
   // read the jwt saved by /api/auth/login. no cookie = not signed in
   const token = (await cookies()).get("authToken")?.value;
 
-
-  const payload = getUser(token);
+  // getUser redirects to /login when signed out, returns null if the account service fails
+  const user = await getUser(token);
+  if (!user) return <p>Couldn&apos;t load your account.</p>;
 
   // ask the listing service for this user's listings.
   // seller=<id> filters to this user, the Bearer token proves who is asking
-  const res = await fetch(`${process.env.LISTING_SERVICE_URL}/api/v1/listings?seller=${payload.id}`, {
+  const res = await fetch(`${process.env.LISTING_SERVICE_URL}/api/v1/listings?seller=${user._id}`, {
     headers: { "Authorization": `Bearer ${token}` }
   });
 
@@ -48,12 +55,15 @@ async function UserListings() {
 
   if (listings.length === 0) return <p>You haven&apos;t listed anything yet.</p>;
 
-  // render one row per listing. priceCents is stored in cents, so divide by 100 for dollars
+  // render one card per listing. these are all the user's own, so the seller is the user
   return (
     <ul>
       {listings.map((listing) => (
-        <li key={listing._id}>
-          {listing.title} - {listing.priceCents === 0 ? "Free" : `$${(listing.priceCents / 100).toFixed(2)}`} ({listing.status})
+        <li key={listing._id} className="listing-item">
+          <CompactView
+            listing={listing}
+            seller={user}
+            />
         </li>
       ))}
     </ul>

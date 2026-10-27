@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { button } from "@/app/util/styles";
+
 export function NavBar () {
     return (
         <header className="flex flex-auto ">
