@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Link from "next/link";
 import { button } from "./Styles";
 
 const geistSans = Geist({
@@ -29,12 +30,12 @@ export default function RootLayout({ children }) {
 
         <div className="flex">
           {/*{ //Dynamic based on perm level*/}
-          {/*    user.type === "" && <button>Admin</button>*/}
+          {/*    user.type === "" && <Link href="/admin" className={button.Light}>Admin</Link>*/}
           {/*}*/}
           <br className={`rotate-90 bg-white`}/>
 
-          <button className={button.Light}>Listings</button>
-          <button className={button.Medium}>My Listings</button>
+          <Link href="/listings" className={button.Light}>Listings</Link>
+          <Link href="/my-listings" className={button.Medium}>My Listings</Link>
 
           <br className={`rotate-90`}/>
           <button className={button.Dark}>Sign out</button>
