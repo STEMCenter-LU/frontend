@@ -1,12 +1,13 @@
 // /my-listings => listings created by the signed in user
 // one url for everyone; who the user is comes from their authToken cookie, not the url
-
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 
 import { getUser } from  "../util/functions"
 import CompactView from "@/app/components/CompactView";
 import {redirect} from "next/navigation";
+
+import CreateListing from "../components/CreateListing.jsx";
 
 export default function MyListingsPage() {
   return (
@@ -20,9 +21,7 @@ export default function MyListingsPage() {
         <UserListings />
       </Suspense>
       <div>
-        <button className="btn btn-primary" onClick={() => redirect("/createListing")}>
-          <p>Create Listing</p>
-        </button>
+          <CreateListing />
       </div>
     </div>
   );
