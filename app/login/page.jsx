@@ -32,8 +32,10 @@ export default function SignInLayout () {
 
     const [confirmPassword, setConfirmPassword] = useState("");
 
-    const [program, setProgram] = useState("");
-    const [year, setYear] = useState("");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [startStudyYear, setStartStudyYear] = useState("");
+    const [endStudyYear, setEndStudyYear] = useState("");
 
     const [error, setError] = useState(null);
 
@@ -56,22 +58,28 @@ export default function SignInLayout () {
         if (onBoarding === OnBoardingEnum.SignUp) {
             if (password !== confirmPassword) return setError("Passwords don't match");
 
-            // create the account first, then fall through to sign in with the same credentials
+            // the school comes from the email domain (e.g. lakeheadu.ca), so it isn't sent.
+            // years go as numbers, the service checks them as numbers
+            // /api/auth/register signs the new user in too, so there's no login call after it
             const res = await fetch("/api/auth/register", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, password, program, year })
+                body: JSON.stringify({
+                    email, password, firstName, lastName,
+                    startStudyYear: Number(startStudyYear),
+                    endStudyYear: Number(endStudyYear)
+                })
+            });
+            if (!res.ok) return setError(await errorMessage(res));
+        } else {
+            // sign in: /api/auth/login saves the jwt in the authToken cookie
+            const res = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
             });
             if (!res.ok) return setError(await errorMessage(res));
         }
-
-        // sign in: /api/auth/login saves the jwt in the authToken cookie
-        const res = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password })
-        });
-        if (!res.ok) return setError(await errorMessage(res));
 
         router.push("/");
         router.refresh(); // re-render server components so they see the new cookie
@@ -89,8 +97,12 @@ export default function SignInLayout () {
                             <input value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} type="password" placeholder="Confirm password" required />
                             <br />
                             <div>
-                                <input value={program} onChange={e => setProgram(e.target.value)} type="text" placeholder="Program" />
-                                <input value={year} onChange={e => setYear(e.target.value)} type="text" placeholder="Year" />
+                                <input value={firstName} onChange={e => setFirstName(e.target.value)} type="text" placeholder="First name" maxLength={50} required />
+                                <input value={lastName} onChange={e => setLastName(e.target.value)} type="text" placeholder="Last name" maxLength={50} required />
+                            </div>
+                            <div>
+                                <input value={startStudyYear} onChange={e => setStartStudyYear(e.target.value)} type="number" placeholder="Start year" min={2000} max={2400} required />
+                                <input value={endStudyYear} onChange={e => setEndStudyYear(e.target.value)} type="number" placeholder="Expected end year" min={startStudyYear || 2000} max={2400} required />
                             </div>
                         </>
                 }

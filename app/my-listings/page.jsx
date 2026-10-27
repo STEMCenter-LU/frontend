@@ -40,9 +40,16 @@ async function UserListings() {
 
   // ask the listing service for this user's listings.
   // seller=<id> filters to this user, the Bearer token proves who is asking
-  const res = await fetch(`${process.env.LISTING_SERVICE_URL}/api/v1/listings?seller=${user._id}`, {
-    headers: { "Authorization": `Bearer ${token}` }
-  });
+  // fetch throws if the service isn't running at all
+  let res;
+  try {
+    res = await fetch(`${process.env.LISTING_SERVICE_URL}/api/v1/listings?seller=${user._id}`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+  } catch (err) {
+    console.log(`My listings error: listing service unreachable at ${process.env.LISTING_SERVICE_URL} (${err.cause?.code ?? err.message})`);
+    return <p>Listings are unavailable right now.</p>;
+  }
 
   // error handle: expired token (401) or service down
   if (!res.ok) {

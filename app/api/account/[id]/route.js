@@ -5,8 +5,14 @@ export async function GET(req, { params }) {
     // read id from url params
     const { id } = await params;
 
+    // the service needs a signed in user for this too
+    const token = (await cookies()).get('authToken')?.value;
+    if (!token) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
     // call get with id on the account service
-    const res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/account/${id}`);
+    const res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/account/${id}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
 
     // error handle
     if (!res.ok) {
@@ -19,7 +25,6 @@ export async function GET(req, { params }) {
 }
 
 // DELETE: /api/account/:id => delete a user account (ADMIN)
-// NOTE: planned in ACCOUNT.md but not built in the account service yet
 export async function DELETE(req, { params }) {
     // read id from url params
     const { id } = await params;

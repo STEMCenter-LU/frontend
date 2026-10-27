@@ -8,18 +8,26 @@ export async function getUser(token) {
     const payload = token ? jwt.decode(token) : null;
     if (!payload?.id) redirect("/login");
 
-    // ask the account service for this user's details
-    const res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/account/${payload.id}`, {
-        headers: { "Authorization": `Bearer ${token}` }
-    });
+    // GET /api/v1/account => the user the bearer token belongs to. fetch throws if the service isn't running at all
+    let res;
+    try {
+        res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/account`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+    } catch (err) {
+        console.log(`getUser error: account service unreachable at ${process.env.ACCOUNT_SERVICE_URL} (${err.cause?.code ?? err.message})`);
+        return null;
+    }
 
-    // error handle: user not found or service down
+    // jwt.decode doesn't check expiry, so an expired (1h) token only shows up here as a 401
+    if (res.status === 401) redirect("/login");
+
+    // error handle: user deleted or service error
     if (!res.ok) {
         console.log(`getUser error: ${await res.text()}`);
         return null;
     }
 
-    // TODO: confirm the response shape with the account service, this handles { user } or the user itself
-    const data = await res.json();
-    return data.user ?? data;
+    // the service answers with the user itself (school and program populated)
+    return await res.json();
 }
