@@ -1,8 +1,8 @@
 "use client"; // uses useState and handles form events, so this runs in the browser
 
 // /login => sign in / sign up form
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { OnBoardingEnum } from "@/app/util/enum";
 
 
@@ -12,6 +12,14 @@ async function errorMessage (res) {
     // empty body (e.g. a crashed route) still needs a message, or nothing shows on the page
     const text = (await res.text()) || `Something went wrong (${res.status})`;
     try { return JSON.parse(text).error ?? text; } catch { return text; }
+}
+
+// /api/auth/google/callback sends failures back as /login?error=google_...
+// reads the url, so it sits in its own Suspense (cacheComponents is on) and the rest of the page stays static
+function GoogleError () {
+    const code = useSearchParams().get("error");
+    if (!code) return null;
+    return <p>{code === "google_cancelled" ? "Google sign in was cancelled" : "Couldn't sign in with Google"}</p>;
 }
 
 export default function SignInLayout () {
@@ -91,6 +99,14 @@ export default function SignInLayout () {
 
                 <button type="submit">{onBoarding}</button>
             </form>
+
+            <br />
+            {/* plain <a> (not Link): /api/auth/google is a route handler that redirects to Google, not a page */}
+            <a href="/api/auth/google">Continue with Google</a>
+            <Suspense fallback={null}>
+                <GoogleError />
+            </Suspense>
+            <br />
 
             {/* type="button" so it doesn't submit the form */}
             <button type="button" onClick={onBoardingChange}>

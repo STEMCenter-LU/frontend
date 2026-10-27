@@ -20,6 +20,7 @@ export default function MyListingsPage() {
       <Suspense fallback={<p>Loading your listings…</p>}>
         <UserListings />
       </Suspense>
+        <br />
       <div>
           <CreateListing />
       </div>
