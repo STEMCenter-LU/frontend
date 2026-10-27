@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 
 import { getUser } from  "../util/functions"
-import CompactView from "@/app/_components/CompactView";
+import CompactView from "@/app/components/CompactView";
 import {redirect} from "next/navigation";
 
 export default function MyListingsPage() {

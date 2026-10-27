@@ -11,7 +11,6 @@ export function NavBar () {
                 {/*    user.type === "" && <Link href="/admin" className={button.Light}>Admin</Link>*/}
                 {/*}*/}
                 <br className={`rotate-90 bg-white`}/>
-
                 <Link href="/listings" className={button.Light}>Listings</Link>
                 <Link href="/my-listings" className={button.Medium}>My Listings</Link>
 
