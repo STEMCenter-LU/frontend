@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { OnBoardingEnum } from "@/app/util/enum";
 
 
+
 // services send errors as { error: "..." }, show just the message (or the raw text if it isn't json)
 async function errorMessage (res) {
     // empty body (e.g. a crashed route) still needs a message, or nothing shows on the page
