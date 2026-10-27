@@ -5,30 +5,26 @@ export default function CompactView({
                                 seller, // { _id, firstName, lastName, rating } for the seller profile link (US-12)
                             }) {
 
-    // priceCents is stored in cents, so divide by 100 for dollars
-    const price = listing.priceCents > 0 ? `$${(listing.priceCents / 100).toFixed(2)}` : "Free";
+    // price is in dollars
+    const price = listing.price > 0 ? `$${Number(listing.price).toFixed(2)}` : "Free";
 
-    // the listing service populates listing.seller, use it when no seller is passed in
-    const owner = seller ?? (typeof listing.seller === "object" ? listing.seller : null);
-
-    // images are { url, alt }
-    const image = listing.images?.[0];
+    // the listing service populates listing.Owner, use it when no seller is passed in
+    const owner = seller ?? (typeof listing.Owner === "object" ? listing.Owner : null);
 
     return (
         <div className="p-4">
 
-            {image && <img src={image.url} alt={image.alt || listing.title} width="100%" height="80%" />}
+            {listing.imageUrl && <img src={listing.imageUrl} alt={listing.title} width="100%" height="80%" />}
 
             <div className="flex">
                 <div>
                     <p>{listing.title}</p>
-                    <p>{listing.price}</p>
+                    <p>{price}</p>
                 </div>
                 {/*    - - - - -         */}
                 <div className="flex">
-                    <p>{listing.status}</p>
-                    <p>{listing.courses?.join(", ")}</p>
-                    <p>{listing.programs?.join(", ")}</p>
+                    <p>{listing.descriptionText}</p>
+                    {listing.quantity > 1 && <p>{listing.quantity} available</p>}
                 </div>
                 {/*    - - - - -         */}
                 {owner && (

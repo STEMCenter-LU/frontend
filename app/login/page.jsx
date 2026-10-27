@@ -112,13 +112,13 @@ export default function SignInLayout () {
                 <button type="submit">{onBoarding}</button>
             </form>
 
-            <br />
+            {/*Coming soon!!!!!*/}
             {/* plain <a> (not Link): /api/auth/google is a route handler that redirects to Google, not a page */}
-            <a href="/api/auth/google">Continue with Google</a>
-            <Suspense fallback={null}>
-                <GoogleError />
-            </Suspense>
-            <br />
+            {/*<a href="/api/auth/google">Continue with Google</a>*/}
+            {/*<Suspense fallback={null}>*/}
+            {/*    <GoogleError />*/}
+            {/*</Suspense>*/}
+            {/*<br />*/}
 
             {/* type="button" so it doesn't submit the form */}
             <button type="button" onClick={onBoardingChange}>

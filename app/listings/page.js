@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import ListingForm from "../components/ListingForm";
 import CompactView from "@/app/components/CompactView";
+import { getListings } from "../util/functions";
 
 export default function ListingsPage() {
   return (
@@ -20,31 +21,15 @@ export default function ListingsPage() {
   );
 }
 
-// async server component: the marketplace, active listings newest first
+// async server component: the marketplace, every listing
 async function Listings() {
-    // every listing route needs a signed in user
+    // the listing pages are for signed in users, even though GET /api/v1/listing itself is public
     const token = (await cookies()).get("authToken")?.value;
     if (!token) redirect("/login");
 
-    // fetch throws if the service isn't running at all
-    let res;
-    try {
-        res = await fetch(`${process.env.LISTING_SERVICE_URL}/api/v1/listings`, {
-            headers: { "Authorization": `Bearer ${token}` }
-        });
-    } catch (err) {
-        console.log(`Listings error: listing service unreachable at ${process.env.LISTING_SERVICE_URL} (${err.cause?.code ?? err.message})`);
-        return <p>Listings are unavailable right now.</p>;
-    }
-
-    // error handle: expired token (401) or service error
-    if (!res.ok) {
-        console.log(`Listings error: ${await res.text()}`);
-        return <p>Couldn&apos;t load listings.</p>;
-    }
-
-    // response body: { success, listings, total, page, limit }, each listing's seller populated
-    const { listings } = await res.json();
+    // getListings returns null if the listing service is down or errors
+    const listings = await getListings();
+    if (!listings) return <p>Couldn&apos;t load listings.</p>;
 
     if (listings.length === 0) return <p>Nothing is listed yet.</p>;
 
