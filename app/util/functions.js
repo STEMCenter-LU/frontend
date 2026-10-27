@@ -11,5 +11,3 @@ export const getUser = async (token) => {
 
     else return payload;
 }
-
-export const validate ()
