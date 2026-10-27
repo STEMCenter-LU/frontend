@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
 import { button } from "./util/styles";
+import {NavBar} from "@/app/_components/NavBar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,28 +23,12 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`grid-cols-2`}
-    >
+      className={`grid-cols-2`}>
       <body className="min-h-full flex flex-col">
-      <header className="flex flex-auto ">
-        <h1 className={``}>STEM Center</h1>
 
-        <div className="flex">
-          {/*{ //Dynamic based on perm level*/}
-          {/*    user.type === "" && <Link href="/admin" className={button.Light}>Admin</Link>*/}
-          {/*}*/}
-          <br className={`rotate-90 bg-white`}/>
+        <NavBar />
 
-          <Link href="/listings" className={button.Light}>Listings</Link>
-          <Link href="/my-listings" className={button.Medium}>My Listings</Link>
-
-          <br className={`rotate-90`}/>
-          <button className={button.Dark}>Sign out</button>
-        </div>
-      </header>
-      <main>
-        {children}
-      </main>
+        <main>{children}</main>
       </body>
     </html>
   );
