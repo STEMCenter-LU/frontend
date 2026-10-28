@@ -9,8 +9,6 @@ export default function ListingForm(){
     const [title, setTitle] = useState("")
     const [imageUrl, setImageUrl] = useState("");
     const [descriptionText, setDescriptionText] = useState("");
-    
-
 
     function handlePrice(e){
         const input = e.target.value;
@@ -19,8 +17,6 @@ export default function ListingForm(){
             setPrice(input);
         }
     }
-
-
 
    async function handleSubmit(e) {
     e.preventDefault();
