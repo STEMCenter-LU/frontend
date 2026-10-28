@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 
 import ListingForm from "../components/ListingForm";
 import CompactView from "@/app/components/CompactView";
@@ -16,7 +17,7 @@ export default function ListingsPage() {
       <Suspense fallback={<p>Loading listings…</p>}>
         <Listings />
       </Suspense>
-      <ListingForm/>
+      {/* <ListingForm/> */}
     </div>
   );
 }
@@ -37,7 +38,9 @@ async function Listings() {
         <ul>
             {listings.map((listing) => (
                 <li key={listing._id}>
+                  <Link href={`/listings/${listing._id}`}>
                     <CompactView listing={listing} />
+                  </Link>
                 </li>
             ))}
         </ul>

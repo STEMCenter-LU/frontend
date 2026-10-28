@@ -17,18 +17,18 @@ export default function CompactView({
             {listing.imageUrl && <img src={listing.imageUrl} alt={listing.title} width="100%" height="80%" />}
 
             <div className="flex">
-                <div>
+                <div className="">
                     <p>{listing.title}</p>
                     <p>{price}</p>
                 </div>
                 {/*    - - - - -         */}
-                <div className="flex">
+                <div className="flex-1">
                     <p>{listing.descriptionText}</p>
                     {listing.quantity > 1 && <p>{listing.quantity} available</p>}
                 </div>
                 {/*    - - - - -         */}
                 {owner && (
-                    <div className="flex">
+                    <div className="flex-1">
                         {owner.firstName} {owner.lastName}
                         {/* rating is { average, count }, React can't render the object itself */}
                         {owner.rating?.count > 0 && <span> ★ {owner.rating.average.toFixed(1)} ({owner.rating.count})</span>}

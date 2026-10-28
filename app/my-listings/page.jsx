@@ -2,6 +2,7 @@
 // one url for everyone; who the user is comes from their authToken cookie, not the url
 import { Suspense } from "react";
 import { cookies } from "next/headers";
+import Link from "next/link";
 
 import { getUser, getListings } from  "../util/functions"
 import CompactView from "@/app/components/CompactView";
@@ -49,13 +50,15 @@ async function UserListings() {
 
   // render one card per listing. these are all the user's own, so the seller is the user
   return (
-    <ul>
+    <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
       {listings.map((listing) => (
-        <li key={listing._id} className="listing-item">
+        <li key={listing._id} className="col-span-1">
+          <Link href={`/listings/${listing._id}`}>
           <CompactView
             listing={listing}
             seller={user}
             />
+            </Link>
         </li>
       ))}
     </ul>
