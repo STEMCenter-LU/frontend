@@ -7,6 +7,7 @@ import Link from "next/link";
 import ListingForm from "../components/ListingForm";
 import CompactView from "@/app/components/CompactView";
 import { getListings } from "../util/functions";
+import { gallery } from "../util/styles";
 
 export default function ListingsPage() {
   return (
@@ -35,7 +36,7 @@ async function Listings() {
     if (listings.length === 0) return <p>Nothing is listed yet.</p>;
 
     return (
-        <ul>
+        <ul className={gallery}>
             {listings.map((listing) => (
                 <li key={listing._id}>
                   <Link href={`/listings/${listing._id}`}>

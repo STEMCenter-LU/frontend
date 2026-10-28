@@ -9,6 +9,7 @@ import CompactView from "@/app/components/CompactView";
 import {redirect} from "next/navigation";
 
 import CreateListing from "../components/CreateListing.jsx";
+import { gallery } from "../util/styles";
 
 export default function MyListingsPage() {
   return (
@@ -50,9 +51,9 @@ async function UserListings() {
 
   // render one card per listing. these are all the user's own, so the seller is the user
   return (
-    <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+    <ul className={gallery}>
       {listings.map((listing) => (
-        <li key={listing._id} className="col-span-1">
+        <li key={listing._id}>
           <Link href={`/listings/${listing._id}`}>
           <CompactView
             listing={listing}

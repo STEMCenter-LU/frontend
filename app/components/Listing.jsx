@@ -2,7 +2,7 @@
 
 export default function Listing({
                                 listing,
-                                seller, 
+                                seller,
                             }) {
 
     // price is in dollars
@@ -12,28 +12,41 @@ export default function Listing({
     const owner = seller ?? (typeof listing.Owner === "object" ? listing.Owner : null);
 
     return (
-        <div className="w-9/10 mx-auto flex flex-col gap-4">
-            <h2>{listing.title}</h2>
+        <div className="flex flex-col md:flex-row gap-6 p-4">
 
-            {/* the service stores one image url, so there's no carousel */}
-            {listing.imageUrl && <img className="w-full max-h-[60vh] object-cover" src={listing.imageUrl} alt={listing.title} />}
-
-            {/* description on the left, quantity and price side by side on the right */}
-            <div className="flex items-start justify-between gap-4">
-                <p className="flex-1">{listing.descriptionText}</p>
-                <div className="flex gap-4 shrink-0">
-                    {listing.quantity != null && <p>Qty: {listing.quantity}</p>}
-                    <p>{listing.price > 0 ? price : <strong>{price}</strong>}</p>
-                </div>
+            {/* image on the left, the service stores one image url, so there's no carousel */}
+            <div className="flex-1 bg-black flex justify-center">
+                {listing.imageUrl && <img className="max-h-[80vh] object-contain" src={listing.imageUrl} alt={listing.title} />}
             </div>
 
-            {owner && (
-                <div className="flex justify-between">
-                    <p>{owner.firstName} {owner.lastName}</p>
-                    {/* rating is { average, count }, only shown once the seller has been rated */}
-                    {owner.rating?.count > 0 && <p>★ {owner.rating.average.toFixed(1)} ({owner.rating.count})</p>}
+            {/* details on the right */}
+            <div className="md:w-96 flex flex-col gap-4">
+                <div>
+                    <h1 className="text-2xl font-bold">{listing.title}</h1>
+                    <p className="text-xl">{price}</p>
+                    <p className="text-sm text-gray-500">Listed {new Date(listing.createdAt).toLocaleDateString()}</p>
                 </div>
-            )}
+
+                <hr />
+
+                <div>
+                    <h2 className="text-lg font-bold">Details</h2>
+                    {listing.quantity != null && <p>Quantity: {listing.quantity}</p>}
+                    <p>{listing.descriptionText}</p>
+                </div>
+
+                {owner && (
+                    <>
+                        <hr />
+                        <div>
+                            <h2 className="text-lg font-bold">Seller information</h2>
+                            <p>{owner.firstName} {owner.lastName}</p>
+                            {/* rating is { average, count }, only shown once the seller has been rated */}
+                            {owner.rating?.count > 0 && <p>★ {owner.rating.average.toFixed(1)} ({owner.rating.count})</p>}
+                        </div>
+                    </>
+                )}
+            </div>
         </div>
     )
 }
