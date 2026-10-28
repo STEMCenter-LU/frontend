@@ -1,3 +1,4 @@
+'use client'
 import CarouselImage from './CarouselImage'
 import { useState } from 'react';
 export default function Carousel({images}){

@@ -1,10 +1,9 @@
-// /listings => all listings
+
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
-import ListingForm from "../components/ListingForm";
 import CompactView from "@/app/components/CompactView";
 import { getListings } from "../util/functions";
 import { gallery } from "../util/styles";
@@ -18,7 +17,6 @@ export default function ListingsPage() {
       <Suspense fallback={<p>Loading listings…</p>}>
         <Listings />
       </Suspense>
-      {/* <ListingForm/> */}
     </div>
   );
 }
