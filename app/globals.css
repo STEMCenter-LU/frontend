@@ -24,3 +24,44 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+
+.fade-left{
+    animation-name: left;
+    animation-duration: 1.5s;
+}
+.fade-right{
+    animation-name: right;
+    animation-duration: 1.5s;
+}
+
+@keyframes left{
+    from{
+        opacity: 0.5;
+        transform: translateX(-50px);
+    }
+    to{
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+}
+@media screen and (max-width:775px){
+    #cookie{
+        width: 100%;
+        border: blue;
+    }
+}
+
+@keyframes right{
+    from{
+        opacity: 0.5;
+        transform: translateX(50px);
+    }
+    to{
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+

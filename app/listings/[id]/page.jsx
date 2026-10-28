@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // /listings/:id => one listing's details
 import { Suspense } from "react";
 import { cookies } from "next/headers";
@@ -33,3 +34,24 @@ async function ListingDetails({ params }) {
 
   return <Listing listing={listing} seller={seller} />;
 }
+=======
+'use client';
+import Carousel from "@/app/components/Carousel";
+export default function ListingView({listing}){
+    return(
+      <main>
+        <h2>{listing.title}</h2>
+        <h3>{listing.price}</h3>
+        <div className="img-container">
+          <Carousel images={listing.imageUrl ? [listing.imageUrl] : []}/>
+        </div>
+        {listing.Owner && (
+          <div>
+            <p>Seller: {listing.Owner.firstName} {listing.Owner.lastName}</p>
+            <p>Rating: {listing.Owner.rating?.average}⭐ ({listing.Owner.rating?.count} reviews)</p>
+          </div>
+        )}
+      </main>
+    )
+}
+>>>>>>> e606d5a (account login/listing userflow working)
