@@ -87,29 +87,50 @@ export default function SignInLayout () {
 
     return (
         <>
-            <h3>{onBoarding} for the STEM center</h3>
-            <form onSubmit={onSubmit}>
-                <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="Email" required />
-                <input value={password} onChange={e => setPassword(e.target.value)} type="password" placeholder="Password" required />
+            <h3 className="text-xl font-bold mb-4">{onBoarding} for the STEM center</h3>
+            <form onSubmit={onSubmit} className="flex flex-col gap-4 max-w-md">
+                <div className="flex flex-col gap-1">
+                    <label htmlFor="Email">Email</label>
+                    <input id="Email" className="border rounded p-2" value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="Email" required />
+                </div>
+                <div className="flex flex-col gap-1">
+                    <label htmlFor="Password">Password</label>
+                    <input id="Password" className="border rounded p-2" value={password} onChange={e => setPassword(e.target.value)} type="password" placeholder="Password" required />
+                </div>
 
                 {
                     onBoarding === OnBoardingEnum.SignUp && <>
-                            <input value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} type="password" placeholder="Confirm password" required />
-                            <br />
-                            <div>
-                                <input value={firstName} onChange={e => setFirstName(e.target.value)} type="text" placeholder="First name" maxLength={50} required />
-                                <input value={lastName} onChange={e => setLastName(e.target.value)} type="text" placeholder="Last name" maxLength={50} required />
+                            <div className="flex flex-col gap-1">
+                                <label htmlFor="ConfirmPassword">Confirm password</label>
+                                <input id="ConfirmPassword" className="border rounded p-2" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} type="password" placeholder="Confirm password" required />
                             </div>
-                            <div>
-                                <input value={startStudyYear} onChange={e => setStartStudyYear(e.target.value)} type="number" placeholder="Start year" min={2000} max={2400} required />
-                                <input value={endStudyYear} onChange={e => setEndStudyYear(e.target.value)} type="number" placeholder="Expected end year" min={startStudyYear || 2000} max={2400} required />
+                            {/* name and year pairs stay side by side */}
+                            <div className="flex gap-4">
+                                <div className="flex flex-col gap-1 flex-1">
+                                    <label htmlFor="FirstName">First name</label>
+                                    <input id="FirstName" className="border rounded p-2 w-full" value={firstName} onChange={e => setFirstName(e.target.value)} type="text" placeholder="First name" maxLength={50} required />
+                                </div>
+                                <div className="flex flex-col gap-1 flex-1">
+                                    <label htmlFor="LastName">Last name</label>
+                                    <input id="LastName" className="border rounded p-2 w-full" value={lastName} onChange={e => setLastName(e.target.value)} type="text" placeholder="Last name" maxLength={50} required />
+                                </div>
+                            </div>
+                            <div className="flex gap-4">
+                                <div className="flex flex-col gap-1 flex-1">
+                                    <label htmlFor="StartStudyYear">Start year</label>
+                                    <input id="StartStudyYear" className="border rounded p-2 w-full" value={startStudyYear} onChange={e => setStartStudyYear(e.target.value)} type="number" placeholder="Start year" min={2000} max={2400} required />
+                                </div>
+                                <div className="flex flex-col gap-1 flex-1">
+                                    <label htmlFor="EndStudyYear">Expected end year</label>
+                                    <input id="EndStudyYear" className="border rounded p-2 w-full" value={endStudyYear} onChange={e => setEndStudyYear(e.target.value)} type="number" placeholder="Expected end year" min={startStudyYear || 2000} max={2400} required />
+                                </div>
                             </div>
                         </>
                 }
 
-                {error && <p>{error}</p>}
+                {error && <p className="text-red-600">{error}</p>}
 
-                <button type="submit">{onBoarding}</button>
+                <button className="bg-blue-600 text-white rounded p-2" type="submit">{onBoarding}</button>
             </form>
 
             {/*Coming soon!!!!!*/}
@@ -121,7 +142,7 @@ export default function SignInLayout () {
             {/*<br />*/}
 
             {/* type="button" so it doesn't submit the form */}
-            <button type="button" onClick={onBoardingChange}>
+            <button className="mt-4 text-blue-600 underline" type="button" onClick={onBoardingChange}>
                 {onBoarding === OnBoardingEnum.SignIn ? "Need an account? Sign up" : "Have an account? Sign in"}
             </button>
         </>

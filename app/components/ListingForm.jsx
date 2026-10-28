@@ -81,24 +81,34 @@ export default function ListingForm(){
         router.refresh(); // re-render server components so the new listing shows
     }
     return(
-        <form onSubmit={handleSubmit}>
-            <label htmlFor="Title">Title</label>
-            <input type="text" id="Title" name="Title" maxLength={100} onChange={(e) => setTitle(e.target.value)} value={title}/>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
+            <div className="flex flex-col gap-1">
+                <label htmlFor="Title">Title</label>
+                <input className="border rounded p-2" type="text" id="Title" name="Title" maxLength={100} onChange={(e) => setTitle(e.target.value)} value={title}/>
+            </div>
 
-            <label htmlFor="Description">Description</label>
-            <textarea id="Description" name="Description" maxLength={500} value={descriptionText} onChange={(e)=>setDescriptionText(e.target.value)}/>
+            <div className="flex flex-col gap-1">
+                <label htmlFor="Description">Description</label>
+                <textarea className="border rounded p-2" rows={4} id="Description" name="Description" maxLength={500} value={descriptionText} onChange={(e)=>setDescriptionText(e.target.value)}/>
+            </div>
 
-            <label htmlFor="Price">Price</label>
-            <input type="text" id="Price" placeholder="0.00" onChange={handlePrice} value={price} required/>
+            <div className="flex flex-col gap-1">
+                <label htmlFor="Price">Price</label>
+                <input className="border rounded p-2" type="text" id="Price" placeholder="0.00" onChange={handlePrice} value={price} required/>
+            </div>
 
-            <label htmlFor="Quantity">Quantity</label>
-            <input type="number" id="Quantity" min={1} onChange={(e) => setQuantity(e.target.value)} value={quantity}/>
+            <div className="flex flex-col gap-1">
+                <label htmlFor="Quantity">Quantity</label>
+                <input className="border rounded p-2" type="number" id="Quantity" min={1} onChange={(e) => setQuantity(e.target.value)} value={quantity}/>
+            </div>
 
             {/* the service stores one image url, there's no upload route yet */}
-            <label htmlFor="ImageUrl">Image URL</label>
-            <input type="url" id="ImageUrl" placeholder="https://" onChange={(e) => setImageUrl(e.target.value)} value={imageUrl} required/>
+            <div className="flex flex-col gap-1">
+                <label htmlFor="ImageUrl">Image URL</label>
+                <input className="border rounded p-2" type="url" id="ImageUrl" placeholder="https://" onChange={(e) => setImageUrl(e.target.value)} value={imageUrl} required/>
+            </div>
 
-            <button  type="submit">Submit</button>
+            <button className="bg-blue-600 text-white rounded p-2" type="submit">Submit</button>
         </form>
     )
 
