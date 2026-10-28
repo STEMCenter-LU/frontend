@@ -6,3 +6,6 @@ export const button = {
     Medium: `${buttonBase} bg-zinc-500 text-white hover:bg-zinc-600 active:bg-zinc-700`,
     Dark: `${buttonBase} bg-zinc-900 text-white hover:bg-zinc-700 active:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300`
 };
+
+// grid of square listing cards, used by /listings and /my-listings
+export const gallery = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4";

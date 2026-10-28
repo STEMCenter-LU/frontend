@@ -1,7 +1,6 @@
 import { cookies } from 'next/headers';
 
 // GET: /api/account => fetch the logged in user
-// NOTE: planned in ACCOUNT.md but not built in the account service yet
 export async function GET() {
     // get jwt from cookie, pass it to the service as a bearer token
     const token = (await cookies()).get('authToken')?.value;
