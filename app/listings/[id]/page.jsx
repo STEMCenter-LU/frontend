@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import jwt from "jsonwebtoken";
 
 import ListingView from "@/app/components/Listing";
 import { getListing } from "../../util/functions";
+import { button } from "../../util/styles";
 
 export default function ListingPage({ params }) {
   return (
@@ -24,5 +27,17 @@ async function ListingDetails({ params }) {
   const listing = await getListing(id);
   if (!listing) return <p>Couldn&apos;t load this listing.</p>;
 
-  return <ListingView listing={listing} />;
+  // the owner gets the edit button. decode only, the service checks the token itself
+  const isOwner = jwt.decode(token)?.id === listing.Owner?._id;
+
+  return (
+    <>
+      <ListingView listing={listing} />
+      {isOwner && (
+        <div className="flex gap-2 p-4">
+          <Link href={`/listings/edit/${listing._id}`} className={button.Light}>Edit</Link>
+        </div>
+      )}
+    </>
+  );
 }
