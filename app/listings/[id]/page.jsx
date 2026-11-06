@@ -5,6 +5,7 @@ import Link from "next/link";
 import jwt from "jsonwebtoken";
 
 import ListingView from "@/app/components/Listing";
+import DeleteListingButton from "@/app/components/DeleteListingButton";
 import { getListing } from "../../util/functions";
 import { button } from "../../util/styles";
 
@@ -27,7 +28,7 @@ async function ListingDetails({ params }) {
   const listing = await getListing(id);
   if (!listing) return <p>Couldn&apos;t load this listing.</p>;
 
-  // the owner gets the edit button. decode only, the service checks the token itself
+  // the owner gets the edit and delete buttons. decode only, the service checks the token itself
   const isOwner = jwt.decode(token)?.id === listing.Owner?._id;
 
   return (
@@ -36,6 +37,7 @@ async function ListingDetails({ params }) {
       {isOwner && (
         <div className="flex gap-2 p-4">
           <Link href={`/listings/edit/${listing._id}`} className={button.Light}>Edit</Link>
+          <DeleteListingButton id={listing._id} />
         </div>
       )}
     </>
