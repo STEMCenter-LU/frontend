@@ -3,12 +3,12 @@ import { useState } from "react"
 import { useRouter } from "next/navigation";
 
 // POSTs to /api/listings, which passes it on to the listing service as the signed in user
-export default function ListingForm(){
+export default function ListingForm({intialData = null}){
     const router = useRouter();
-    const [price, setPrice] = useState("");
-    const [title, setTitle] = useState("")
-    const [imageUrl, setImageUrl] = useState("");
-    const [descriptionText, setDescriptionText] = useState("");
+    const [price, setPrice] = useState(initialData?.price ? initialData.price.toString() : "");
+    const [title, setTitle] = useState(intialData?.title || "");
+    const [imageUrl, setImageUrl] = useState(intialData?.imageUrl || "");
+    const [descriptionText, setDescriptionText] = useState(intialData?.descriptionText || "");
 
     function handlePrice(e){
         const input = e.target.value;
@@ -36,13 +36,17 @@ export default function ListingForm(){
     const listingData = {
         title,
         descriptionText,
-        price: parseFloat(price),
+        price: parseFloat(price), 
         imageUrl,
     };
 
+    const isEditForm = Boolean(initialData?.id);
+    const methodType = isEditForm ? "PUT" : "POST";
+
+
     try {
         const response = await fetch("/api/listings", {
-    method: "POST",
+    method: methodType,
     headers: {
         "Content-Type": "application/json",
     },
@@ -51,10 +55,10 @@ export default function ListingForm(){
 
         if (!response.ok) {
             const errData = await response.json();
-            throw new Error(errData.message || "Failed to create listing");
+            throw new Error(errData.message || (isEditing ? "Failed to update listing" : "Failed to create listing"));
         }
 
-        alert("Listing created successfully!");
+        alert(isEditing ? "Listing updated successfully!" : "Listing created successfully!");
         // Optionally redirect or reset form here
     } catch (error) {
         alert("Error: " + error.message);
