@@ -20,10 +20,17 @@
  * @property {string} password
  * @property {string} firstName
  * @property {string} lastName
- * @property {string} school - School id
- * @property {string} program - Program id
- * @property {number} startStudyYear
- * @property {number} endStudyYear
+ * @property {number} startStudyYear - 2000 to 2400
+ * @property {number} endStudyYear - 2000 to 2400
+ * left out: school (found from the email domain, which must belong to a registered school) and program (not read yet)
+ */
+
+/**
+ * what the account service returns on register (201), same shape as login. the user starts with emailVerified false
+ * @typedef {Object} RegisterResponse
+ * @property {string} message
+ * @property {string} id - User id
+ * @property {string} token - jwt, expires in 1h
  */
 
 /**

@@ -24,7 +24,8 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       className={`grid-cols-2`}>
-      <body className="min-h-full flex flex-col">
+      {/* browser extensions (e.g. Grammarly) add attributes to <body> before React loads */}
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
 
         <NavBar />
 

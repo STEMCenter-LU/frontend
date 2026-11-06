@@ -1,5 +1,7 @@
-import Link from "next/link"
-import { button } from "../util/styles"
+import Link from "next/link";
+import { button } from "@/app/util/styles";
+import SignOutButton from "@/app/components/SignOutButton";
+
 export function NavBar () {
     return (
         <header className="flex flex-auto ">
@@ -14,7 +16,7 @@ export function NavBar () {
                 <Link href="/my-listings" className={button.Medium}>My Listings</Link>
 
                 <br className={`rotate-90`}/>
-                <button className={button.Dark}>Sign out</button>
+                <SignOutButton />
             </div>
         </header>
     )
