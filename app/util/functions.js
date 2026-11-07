@@ -93,9 +93,21 @@ export async function getUserById(id, token) {
 }
 
 
-// server only: fetch every listing. returns the array (each Owner populated), or null if the call fails
+// keeps the listings whose title or description contains the search keyword (any case). no keyword = all of them
+// the listing service has no search filter yet, so the matching happens here
+export function filterListings(listings, search) {
+    const keyword = (search ?? "").trim().toLowerCase();
+    if (!keyword) return listings;
+
+    return listings.filter((listing) =>
+        listing.title?.toLowerCase().includes(keyword) ||
+        listing.descriptionText?.toLowerCase().includes(keyword)
+    );
+}
+
+// server only: fetch every listing, or only the ones matching search. returns the array (each Owner populated), or null if the call fails
 // GET /api/v1/listing is public, so no token is needed. no paging or filters on the service yet
-export async function getListings() {
+export async function getListings(search) {
     // fetch throws if the service isn't running at all
     let res;
     try {
@@ -112,7 +124,7 @@ export async function getListings() {
     }
 
     // the service answers with a plain array of listings
-    return await res.json();
+    return filterListings(await res.json(), search);
 }
 
 // server only: fetch one listing by id. returns the listing (Owner populated), or null if it's missing or the call fails

@@ -1,7 +1,8 @@
 import { cookies } from 'next/headers';
+import { filterListings } from '@/app/util/functions';
 
-// GET: /api/listings => every listing, each with its Owner populated
-export async function GET() {
+// GET: /api/listings?search=... => every listing (or the ones matching search), each with its Owner populated
+export async function GET(req) {
     // fetch throws if the service isn't running at all
     let res;
     try {
@@ -17,7 +18,9 @@ export async function GET() {
         return new Response(errorText, { status: res.status });
     }
 
-    return Response.json(await res.json());
+    // the service has no search filter yet, so the keyword is matched here
+    const search = req.nextUrl.searchParams.get('search');
+    return Response.json(filterListings(await res.json(), search));
 }
 
 // POST: /api/listings => create a listing as the signed in user
