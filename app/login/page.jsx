@@ -19,7 +19,7 @@ async function errorMessage (res) {
 function GoogleError () {
     const code = useSearchParams().get("error");
     if (!code) return null;
-    return <p>{code === "google_cancelled" ? "Google sign in was cancelled" : "Couldn't sign in with Google"}</p>;
+    return <p className="text-red-600">{code === "google_cancelled" ? "Google sign in was cancelled" : "Couldn't sign in with Google"}</p>;
 }
 
 export default function SignInLayout () {
@@ -133,13 +133,13 @@ export default function SignInLayout () {
                 <button className="bg-blue-600 text-white rounded p-2" type="submit">{onBoarding}</button>
             </form>
 
-            {/*Coming soon!!!!!*/}
             {/* plain <a> (not Link): /api/auth/google is a route handler that redirects to Google, not a page */}
-            {/*<a href="/api/auth/google">Continue with Google</a>*/}
-            {/*<Suspense fallback={null}>*/}
-            {/*    <GoogleError />*/}
-            {/*</Suspense>*/}
-            {/*<br />*/}
+            <div className="flex flex-col gap-2 max-w-md mt-4">
+                <a className="border rounded p-2 text-center" href="/api/auth/google">Continue with Google</a>
+                <Suspense fallback={null}>
+                    <GoogleError />
+                </Suspense>
+            </div>
 
             {/* type="button" so it doesn't submit the form */}
             <button className="mt-4 text-blue-600 underline" type="button" onClick={onBoardingChange}>

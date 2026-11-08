@@ -1,5 +1,5 @@
 
-
+import Link from "next/link";
 export default function Listing({
                                 listing,
                                 seller,
@@ -40,7 +40,9 @@ export default function Listing({
                         <hr />
                         <div>
                             <h2 className="text-lg font-bold">Seller information</h2>
+                            <Link href={`/seller/${owner._id}`} className="hover:underline text-blue-600">
                             <p>{owner.firstName} {owner.lastName}</p>
+                            </Link>                
                             {/* rating is { average, count }, only shown once the seller has been rated */}
                             {owner.rating?.count > 0 && <p>★ {owner.rating.average.toFixed(1)} ({owner.rating.count})</p>}
                         </div>
