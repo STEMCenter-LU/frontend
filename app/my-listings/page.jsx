@@ -32,7 +32,7 @@ export default function MyListingsPage() {
 
 
 // async server component: runs on the server, so the token never reaches the browser
-async function UserListings() {
+export async function UserListings() {
   // read the jwt saved by /api/auth/login. no cookie = not signed in
   const token = (await cookies()).get("authToken")?.value;
 
