@@ -16,7 +16,8 @@ export default function DeleteListingButton({ id }) {
             alert("Failed to delete listing");
             return;
         }
-
+        
+        alert("Listing deleted successfully")
         // back to the user's listings, refresh so the deleted one is gone straight away
         router.push("/my-listings");
         router.refresh();

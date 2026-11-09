@@ -1,6 +1,6 @@
 'use client';
 import { useState } from "react"
-import { useRouter } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 
 // POSTs to /api/listings, which passes it on to the listing service as the signed in user
 export default function ListingForm(){
@@ -55,7 +55,8 @@ export default function ListingForm(){
         }
 
         alert("Listing created successfully!");
-        // Optionally redirect or reset form here
+        router.push("/my-listings");
+        router.refresh();
     } catch (error) {
         alert("Error: " + error.message);
     }
