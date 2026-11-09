@@ -23,7 +23,7 @@ export default function MyListingsPage() {
         <UserListings />
       </Suspense>
         <br />
-      <div>
+      <div className="create-button-container">
           <CreateListing />
       </div>
     </div>

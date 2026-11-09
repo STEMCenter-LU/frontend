@@ -86,7 +86,8 @@ export default function SignInLayout () {
     }
 
     return (
-        <>
+
+       <div className="login-container">
             <h3 className="text-xl font-bold mb-4">{onBoarding} for the STEM center</h3>
             <form onSubmit={onSubmit} className="flex flex-col gap-4 max-w-md">
                 <div className="flex flex-col gap-1">
@@ -145,6 +146,6 @@ export default function SignInLayout () {
             <button className="mt-4 text-blue-600 underline" type="button" onClick={onBoardingChange}>
                 {onBoarding === OnBoardingEnum.SignIn ? "Need an account? Sign up" : "Have an account? Sign in"}
             </button>
-        </>
+       </div>
     )
 }

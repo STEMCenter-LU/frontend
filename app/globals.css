@@ -65,3 +65,22 @@ body {
 }
 
 
+.create-button{
+    border: solid 2px white;
+    padding: 1em;
+    border-radius: 0.5em;
+    margin-left: 0.5em;
+}
+
+.create-button-container{
+    display: flex;
+    justify-content: center;
+}
+
+.login-container{
+    width: 80%;
+    margin-left: 2em;
+    margin-right: 2em;
+    color: white;
+}
+
