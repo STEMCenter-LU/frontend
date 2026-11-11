@@ -9,7 +9,7 @@ export default function SearchBar({ search }) {
         <Form action="/listings" className="flex gap-2 px-4 max-w-xl">
             <label htmlFor="Search" className="sr-only">Search listings</label>
             {/* key resets the input when the search changes (e.g. Clear), next keeps page state between navigations */}
-            <input id="Search" key={search} name="search" type="search" defaultValue={search} placeholder="Search listings" maxLength={100} className="flex-1 border rounded p-2" />
+            <input id="Search" key={search} name="search" type="search" defaultValue={search} placeholder="Search listings" maxLength={100} className="flex-1 rounded border-[3px] p-2 focus:outline-2 focus:outline-black" />
             <button type="submit" className={button.Dark}>Search</button>
             {search && <Link href="/listings" className={button.Light}>Clear</Link>}
         </Form>

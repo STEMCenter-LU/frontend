@@ -99,7 +99,6 @@ body {
 }
 
 header h1{
-    color: blue;
     font-size: 2em;
 }
 
@@ -133,7 +132,6 @@ body{
     align-items: center;
     display: flex;
     height: 80vh;
-    border: solid blue 2px;
     justify-content: center;
 }
 .create-listing-page h1{
@@ -213,7 +211,6 @@ section{
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    border: solid 2px blue;
     height: 80vh;
 }
 
@@ -221,3 +218,9 @@ section h2{
     font-size: 2em;
     margin-bottom: 0.5em;
 }
+
+.listings-header{
+    font-size: 2.5em;
+    margin-left: 1em;
+}
+

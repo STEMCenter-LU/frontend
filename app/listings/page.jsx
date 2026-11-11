@@ -13,7 +13,7 @@ import { gallery } from "../util/styles";
 export default function ListingsPage({ searchParams }) {
   return (
     <div>
-      <h1>Listings</h1>
+      <h1 className="listings-header">Listings</h1>
       <br />
       {/* reading cookies and searchParams must happen inside Suspense (cacheComponents is on) */}
       <Suspense fallback={<p>Loading listings…</p>}>
