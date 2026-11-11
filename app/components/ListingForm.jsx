@@ -71,8 +71,8 @@ export default function ListingForm(){
             <label htmlFor="Price">Price</label>
             <input type="text" placeholder="0.00" onChange={handlePrice} value={price} required/>
             <label htmlFor="images" required>Images</label>
-            <input text="text" required name="image" value={imageUrl} onChange={(e)=>setImageUrl(e.target.value)}/>
-            <button  type="submit">Submit</button>
+            <input text="text" required name="image" value={imageUrl} onChange={(e)=>setImageUrl(e.target.value)} placeholder="image url"/>
+            <button className="create-button" type="submit">Submit</button>
         </form>
     )
 

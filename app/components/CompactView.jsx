@@ -13,7 +13,7 @@ export default function CompactView({
 
     return (
         // aspect-square keeps every card a square, the image takes whatever height the text leaves
-        <div className="aspect-square flex flex-col overflow-hidden rounded-md border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">
+        <div  className="bg-[#0B0909]  rounded-[0.25em] border border-[#8C8C8C] aspect-square flex flex-col overflow-hidden rounded-md border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">
 
             {listing.imageUrl
                 ? <img className="flex-1 min-h-0 w-full object-cover" src={listing.imageUrl} alt={listing.title} />

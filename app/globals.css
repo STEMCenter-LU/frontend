@@ -65,3 +65,159 @@ body {
 }
 
 
+.create-button{
+    border: solid 2px white;
+    padding: 1em;
+    border-radius: 0.5em;
+    margin-left: 0.5em;
+}
+
+
+.login-container{
+    width: 80%;
+    margin-left: 2em;
+    margin-right: 2em;
+    color: white;
+}
+
+
+.login-container :first-of-type button, .login-container > div {
+    background-color: #D6D6D6;
+    color: #0B0909;
+    border-radius: 0.5em;
+}
+
+.login-container button{
+    color: white;
+    
+}
+
+.login-container button:hover{
+    color: rgb(104, 103, 103);
+    text-decoration: underline;
+    
+}
+
+header h1{
+    color: blue;
+    font-size: 2em;
+}
+
+
+
+body{
+    background: #44444C;
+    color: #D6D6D6;
+
+
+}
+
+.create-listing-button{    
+    color: #D6D6D6;
+    font-size: 1.2em;
+    padding: 0.5em;
+    border-radius: 0.5em;
+    margin-left: 1.5em;
+    background-color: #0a0a0a;
+}
+
+.create-listing-button:hover{
+    color: black;
+    background-color: #D6D6D6;
+    transform: scale(2);
+}
+
+
+.create-listing-page{
+    flex-direction: column;
+    align-items: center;
+    display: flex;
+    height: 80vh;
+    border: solid blue 2px;
+    justify-content: center;
+}
+.create-listing-page h1{
+    font-size: 2em;
+    margin-bottom: 2em;
+
+}
+
+.create-listing-container{
+    display: flex;
+    justify-content: center;
+    width: min(100%, 600px);   /* full width, but never wider than 600px */
+}
+
+.create-listing-container form{
+    width: 100%;
+    background-color: #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;               /* spacing between fields */
+    padding: 2em;
+    border-radius: 0.5em;
+    border: solid black 2px;
+    /* remove height: 100%, align-content and justify-content, which don't do anything useful here */
+}
+
+.create-listing-container form label{
+    font-size: 1.25em;
+    margin-bottom: 0.5em;
+    color: #D6D6D6;
+}
+
+.create-listing-container input, .create-listing-container textarea{
+    border: solid 2px #D6D6D6;
+    border-radius: 0.5em;
+    color: #D6D6D6;
+    background-color: #0a0a0a;
+    padding: 0.5em;
+}
+
+
+.menu-options{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+}
+.menu-options >*{
+    border: solid 2px white;
+    font-size: 2em;
+    font-weight: bold;
+    padding: 1em;
+    margin: 0.5em;
+    width: 50%;
+    background-color: #D6D6D6;
+    border-radius: 0.25em;
+    color: #0a0a0a;
+}
+
+.menu-options >*:hover{
+    transform: scale(1.05);
+}
+
+
+
+#compact-view-container{
+    background-color: #0B0909;
+    font-size: 2em;
+    border-radius: 0.25em;
+    border: #8C8C8C;
+
+}
+
+
+section{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: solid 2px blue;
+    height: 80vh;
+}
+
+section h2{
+    font-size: 2em;
+    margin-bottom: 0.5em;
+}

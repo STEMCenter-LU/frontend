@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function CreateListing() {
     return (
         <div>
-            <Link href="/createListing" className="btn btn-primary btn-block">Create Listing</Link>
+            <Link href="/createListing" className="create-listing-button">Create Listing</Link>
         </div>
     )
 }

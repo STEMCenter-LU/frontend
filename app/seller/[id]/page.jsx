@@ -26,9 +26,11 @@ async function SellerContent({ params }) {
   return (
     <>
       <header>
-        <h1>{seller.firstName} {seller.lastName}</h1>
-        <h3>Seller Info</h3>
-        <p>Member since new</p>
+        <h1>Seller Info</h1>
+        <p>{seller.firstName} {seller.lastName}</p>
+        <p>Email: {seller.email}</p>
+        <p>{seller.rating.count === 0 ? "The Seller has no ratings yet" : `Rating:${seller.rating.average} | Total ratings: ${seller.rating.count}`}</p>
+
       </header>
 
       <Suspense fallback={<p>Loading seller listings...</p>}>
