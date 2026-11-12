@@ -1,8 +1,14 @@
 
 import Link from "next/link";
+import { button } from "../util/styles";
+
+// Chat keeps this path through the Google sign-in redirect and opens that student's chat.
+const GOOGLE_CHAT_DM_URL = "https://chat.google.com/u/0/dm/";
+
 export default function Listing({
                                 listing,
                                 seller,
+                                isOwner = false,
                             }) {
 
     // price is in dollars
@@ -45,6 +51,16 @@ export default function Listing({
                             </Link>                
                             {/* rating is { average, count }, only shown once the seller has been rated */}
                             {owner.rating?.count > 0 && <p>★ {owner.rating.average.toFixed(1)} ({owner.rating.count})</p>}
+                            {owner.email && !isOwner && (
+                                <a
+                                    className={`${button.Medium} mt-3 w-fit`}
+                                    href={`${GOOGLE_CHAT_DM_URL}${encodeURIComponent(owner.email)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Message seller
+                                </a>
+                            )}
                         </div>
                     </>
                 )}

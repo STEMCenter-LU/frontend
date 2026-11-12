@@ -33,7 +33,7 @@ async function ListingDetails({ params }) {
 
   return (
     <>
-      <ListingView listing={listing} />
+      <ListingView listing={listing} isOwner={isOwner} />
       {isOwner && (
         <div className="flex gap-2 p-4">
           <Link href={`/listings/edit/${listing._id}`} className={button.Light}>Edit</Link>
