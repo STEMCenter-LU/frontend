@@ -46,7 +46,7 @@ describe("listings", () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual([listing, labKit]);
-    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing`);
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?limit=100`);
   });
 
   test("passes a search to the listing service as ?q=", async () => {
@@ -56,7 +56,7 @@ describe("listings", () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual([labKit]);
-    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?q=beaker`);
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?limit=100&q=beaker`);
   });
 
   test("trims and encodes the search keyword", async () => {
@@ -64,7 +64,7 @@ describe("listings", () => {
 
     await GET(listingsRequest("  lab & kit "));
 
-    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?q=lab%20%26%20kit`);
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?limit=100&q=lab+%26+kit`);
   });
 
   test("a blank search reads every listing", async () => {
@@ -72,7 +72,7 @@ describe("listings", () => {
 
     await GET(listingsRequest("   "));
 
-    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing`);
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?limit=100`);
   });
 
   test("forwards a failed list request", async () => {

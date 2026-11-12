@@ -95,10 +95,12 @@ export async function getUserById(id, token) {
 
 // the listing service url, with ?q= when there is a search keyword
 // the service matches q against title, description and tags (any case). no keyword = every listing
+// the service only sends 10 listings unless we pass ?limit=, and 100 is the most it allows (no pagination yet)
 export function listingsUrl(search) {
+    const params = new URLSearchParams({ limit: "100" });
     const keyword = (search ?? "").trim();
-    const url = `${process.env.LISTING_SERVICE_URL}/api/v1/listing`;
-    return keyword ? `${url}?q=${encodeURIComponent(keyword)}` : url;
+    if (keyword) params.set("q", keyword);
+    return `${process.env.LISTING_SERVICE_URL}/api/v1/listing?${params}`;
 }
 
 // server only: fetch every listing, or only the ones matching search. returns the array (each Owner populated), or null if the call fails
