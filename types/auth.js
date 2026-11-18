@@ -34,6 +34,20 @@
  */
 
 /**
+ * POST /api/v1/account/auth/forgot-password body. not on the account service yet, the frontend expects
+ * it to email a reset token and answer 200 whether or not the email has an account
+ * @typedef {Object} ForgotPasswordRequest
+ * @property {string} email
+ */
+
+/**
+ * POST /api/v1/account/auth/reset-password body. not on the account service yet, 200 on success, 400 for a bad / expired token
+ * @typedef {Object} ResetPasswordRequest
+ * @property {string} token - from the reset email, the /reset-password?token=... link fills it in
+ * @property {string} password - the new password
+ */
+
+/**
  * error body returned by every backend service (common/error.ts)
  * @typedef {Object} ServiceErrorResponse
  * @property {string} error

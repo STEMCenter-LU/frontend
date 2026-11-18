@@ -3,16 +3,10 @@
 // /login => sign in / sign up form
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { OnBoardingEnum } from "@/app/util/enum";
+import { errorMessage } from "@/app/util/errors";
 
-
-
-// services send errors as { error: "..." }, show just the message (or the raw text if it isn't json)
-async function errorMessage (res) {
-    // empty body (e.g. a crashed route) still needs a message, or nothing shows on the page
-    const text = (await res.text()) || `Something went wrong (${res.status})`;
-    try { return JSON.parse(text).error ?? text; } catch { return text; }
-}
 
 // /api/auth/google/callback sends failures back as /login?error=google_...
 // reads the url, so it sits in its own Suspense (cacheComponents is on) and the rest of the page stays static
@@ -97,6 +91,7 @@ export default function SignInLayout () {
                 <div className="flex flex-col gap-1">
                     <label htmlFor="Password">Password</label>
                     <input id="Password" className="border rounded p-2" value={password} onChange={e => setPassword(e.target.value)} type="password" placeholder="Password" required />
+                    {onBoarding === OnBoardingEnum.SignIn && <Link className="text-sm text-blue-600 underline self-end" href="/forgot-password">Forgot password?</Link>}
                 </div>
 
                 {
