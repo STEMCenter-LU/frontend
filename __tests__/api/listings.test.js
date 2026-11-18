@@ -49,13 +49,30 @@ describe("listings", () => {
     expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing`);
   });
 
-  test("reads only listings that match a search", async () => {
-    fetch.mockResolvedValue(jsonResponse([listing, labKit]));
+  test("passes a search to the listing service as ?q=", async () => {
+    fetch.mockResolvedValue(jsonResponse([labKit]));
 
     const res = await GET(listingsRequest("beaker"));
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual([labKit]);
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?q=beaker`);
+  });
+
+  test("trims and encodes the search keyword", async () => {
+    fetch.mockResolvedValue(jsonResponse([]));
+
+    await GET(listingsRequest("  lab & kit "));
+
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?q=lab%20%26%20kit`);
+  });
+
+  test("a blank search reads every listing", async () => {
+    fetch.mockResolvedValue(jsonResponse([listing, labKit]));
+
+    await GET(listingsRequest("   "));
+
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing`);
   });
 
   test("forwards a failed list request", async () => {
