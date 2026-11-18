@@ -15,6 +15,20 @@ const listing = {
   price: 25,
 };
 
+const labKit = {
+  _id: "listing-2",
+  title: "Lab kit",
+  descriptionText: "Beakers and a stand",
+  imageUrl: "https://example.com/lab.jpg",
+  price: 15,
+};
+
+function listingsRequest(search) {
+  const nextUrl = new URL("http://localhost/api/listings");
+  if (search) nextUrl.searchParams.set("search", search);
+  return { nextUrl };
+}
+
 let cookieStore;
 
 beforeEach(() => {
@@ -26,19 +40,45 @@ beforeEach(() => {
 
 describe("listings", () => {
   test("reads every listing from the listing service", async () => {
-    fetch.mockResolvedValue(jsonResponse([listing]));
+    fetch.mockResolvedValue(jsonResponse([listing, labKit]));
 
-    const res = await GET();
+    const res = await GET(listingsRequest());
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual([listing]);
-    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing`);
+    expect(await res.json()).toEqual([listing, labKit]);
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?limit=100`);
+  });
+
+  test("passes a search to the listing service as ?q=", async () => {
+    fetch.mockResolvedValue(jsonResponse([labKit]));
+
+    const res = await GET(listingsRequest("beaker"));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual([labKit]);
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?limit=100&q=beaker`);
+  });
+
+  test("trims and encodes the search keyword", async () => {
+    fetch.mockResolvedValue(jsonResponse([]));
+
+    await GET(listingsRequest("  lab & kit "));
+
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?limit=100&q=lab+%26+kit`);
+  });
+
+  test("a blank search reads every listing", async () => {
+    fetch.mockResolvedValue(jsonResponse([listing, labKit]));
+
+    await GET(listingsRequest("   "));
+
+    expect(fetch).toHaveBeenCalledWith(`${LISTING_SERVICE}/api/v1/listing?limit=100`);
   });
 
   test("forwards a failed list request", async () => {
     fetch.mockResolvedValue(textResponse("not found", 404));
 
-    const res = await GET();
+    const res = await GET(listingsRequest());
 
     expect(res.status).toBe(404);
     expect(await res.text()).toBe("not found");
@@ -47,7 +87,7 @@ describe("listings", () => {
   test("reports when the listing service is down", async () => {
     fetch.mockRejectedValue(new Error("connect ECONNREFUSED"));
 
-    const res = await GET();
+    const res = await GET(listingsRequest());
 
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 
 import { getUser } from "./util/functions";
+import Link from "next/link";
 
 export default function Home() {
 
@@ -29,6 +30,11 @@ async function User() {
     <section>
       <h2>Welcome, {user.firstName} {user.lastName}</h2>
       {user.email && <p>{user.email}</p>}
+      <div className="menu-options">
+        <Link href={"/listings"}>Browse Listings</Link>
+        <Link href="/createListing">Sell something</Link>
+        <Link href={"/my-listings"}>View your listings</Link>
+      </div>
     </section>
   );
 }

@@ -1,11 +1,15 @@
 import { cookies } from 'next/headers';
+import { listingsUrl } from '@/app/util/functions';
 
-// GET: /api/listings => every listing, each with its Owner populated
-export async function GET() {
+// GET: /api/listings?search=... => every listing (or the ones matching search), each with its Owner populated
+// the keyword is passed on to the listing service as ?q=, which does the matching
+export async function GET(req) {
+    const search = req.nextUrl.searchParams.get('search');
+
     // fetch throws if the service isn't running at all
     let res;
     try {
-        res = await fetch(`${process.env.LISTING_SERVICE_URL}/api/v1/listing`);
+        res = await fetch(listingsUrl(search));
     } catch (err) {
         console.log(`Listings error: listing service unreachable at ${process.env.LISTING_SERVICE_URL} (${err.cause?.code ?? err.message})`);
         return Response.json({ error: 'Listing service is unavailable. Is it running?' }, { status: 503 });
@@ -17,6 +21,7 @@ export async function GET() {
         return new Response(errorText, { status: res.status });
     }
 
+    // the service already filtered by the search
     return Response.json(await res.json());
 }
 

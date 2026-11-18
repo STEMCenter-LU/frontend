@@ -80,7 +80,8 @@ export default function SignInLayout () {
     }
 
     return (
-        <>
+
+       <div className="login-container">
             <h3 className="text-xl font-bold mb-4">{onBoarding} for the STEM center</h3>
             <form onSubmit={onSubmit} className="flex flex-col gap-4 max-w-md">
                 <div className="flex flex-col gap-1">
@@ -130,16 +131,16 @@ export default function SignInLayout () {
 
             {/* plain <a> (not Link): /api/auth/google is a route handler that redirects to Google, not a page */}
             <div className="flex flex-col gap-2 max-w-md mt-4">
-                <a className="border rounded p-2 text-center" href="/api/auth/google">Continue with Google</a>
+                <a className="p-2 text-center" href="/api/auth/google">Continue with Google</a>
                 <Suspense fallback={null}>
                     <GoogleError />
                 </Suspense>
             </div>
 
             {/* type="button" so it doesn't submit the form */}
-            <button className="mt-4 text-blue-600 underline" type="button" onClick={onBoardingChange}>
+            <button type="button" onClick={onBoardingChange}>
                 {onBoarding === OnBoardingEnum.SignIn ? "Need an account? Sign up" : "Have an account? Sign in"}
             </button>
-        </>
+       </div>
     )
 }

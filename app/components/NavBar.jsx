@@ -4,20 +4,23 @@ import SignOutButton from "@/app/components/SignOutButton";
 
 export function NavBar () {
     return (
-        <header className="flex flex-auto ">
-            <h1 className={``}>STEM Center</h1>
+        <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-black/80 backdrop-blur">
+            <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+                <Link href="/" className="text-xl font-bold tracking-tight text-white">
+                    STEM Center
+                </Link>
 
-            <div className="flex">
-                {/*{ //Dynamic based on perm level*/}
-                {/*    user.type === "" && <Link href="/admin" className={button.Light}>Admin</Link>*/}
-                {/*}*/}
-                <br className={`rotate-90 bg-white`}/>
-                <Link href="/listings" className={button.Light}>Listings</Link>
-                <Link href="/my-listings" className={button.Medium}>My Listings</Link>
+                <div className="flex items-center gap-2">
+                    {/*{ //Dynamic based on perm level*/}
+                    {/*    user.type === "" && <Link href="/admin" className={button.Light}>Admin</Link>*/}
+                    {/*}*/}
+                    <Link href="/listings" className={button.Light}>Listings</Link>
+                    <Link href="/my-listings" className={button.Light}>My Listings</Link>
+                    <span className="mx-2 h-6 w-px bg-white/20" aria-hidden="true" />
 
-                <br className={`rotate-90`}/>
-                <SignOutButton />
-            </div>
+                    <SignOutButton />
+                </div>
+            </nav>
         </header>
     )
 }

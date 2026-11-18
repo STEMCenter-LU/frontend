@@ -93,13 +93,23 @@ export async function getUserById(id, token) {
 }
 
 
-// server only: fetch every listing. returns the array (each Owner populated), or null if the call fails
-// GET /api/v1/listing is public, so no token is needed. no paging or filters on the service yet
-export async function getListings() {
+// the listing service url, with ?q= when there is a search keyword
+// the service matches q against title, description and tags (any case). no keyword = every listing
+// the service only sends 10 listings unless we pass ?limit=, and 100 is the most it allows (no pagination yet)
+export function listingsUrl(search) {
+    const params = new URLSearchParams({ limit: "100" });
+    const keyword = (search ?? "").trim();
+    if (keyword) params.set("q", keyword);
+    return `${process.env.LISTING_SERVICE_URL}/api/v1/listing?${params}`;
+}
+
+// server only: fetch every listing, or only the ones matching search. returns the array (each Owner populated), or null if the call fails
+// GET /api/v1/listing is public, so no token is needed. the service does the searching
+export async function getListings(search) {
     // fetch throws if the service isn't running at all
     let res;
     try {
-        res = await fetch(`${process.env.LISTING_SERVICE_URL}/api/v1/listing`);
+        res = await fetch(listingsUrl(search));
     } catch (err) {
         console.log(`getListings error: listing service unreachable at ${process.env.LISTING_SERVICE_URL} (${err.cause?.code ?? err.message})`);
         return null;
@@ -111,7 +121,7 @@ export async function getListings() {
         return null;
     }
 
-    // the service answers with a plain array of listings
+    // the service answers with a plain array of listings, already filtered by the search
     return await res.json();
 }
 

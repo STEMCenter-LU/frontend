@@ -3,9 +3,11 @@ import ListingForm from "../components/ListingForm";
 
 export default function CreateListingPage() {
   return (
-    <div>
+    <div className="create-listing-page">
       <h1>Create Listing</h1>
-      <ListingForm/>
+      <div className="create-listing-container">
+        <ListingForm />
+      </div>
     </div>
   );
 }
