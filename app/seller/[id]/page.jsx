@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { getUserById, getListings } from "@/app/util/functions";
 import { gallery } from "@/app/util/styles";
 import CompactView from "@/app/components/CompactView";
-// import CompactView and your styles (gallery) from wherever they live
+import RatingForm from "@/app/components/RatingForm";
 
 export default function SellersPage({ params }) {
   return (
@@ -23,15 +23,34 @@ async function SellerContent({ params }) {
   const seller = await getUserById(id, token);
   if (!seller) notFound();
 
+  const baseUrl = process.env.ACCOUNT_SERVICE_URL?.replace(/\/+$/, "");
+  const ratingsRes = await fetch(`${baseUrl}/api/v1/rating/user/${id}`, {
+    cache: "no-store",
+  });
+  const ratings = ratingsRes.ok ? await ratingsRes.json() : [];
+
+  const count = ratings.length;
+  const average =
+    count === 0
+      ? 0
+      : Number(
+          (ratings.reduce((sum, r) => sum + r.rating, 0) / count).toFixed(1)
+        );
+
   return (
     <>
       <header>
         <h1>Seller Info</h1>
         <p>{seller.firstName} {seller.lastName}</p>
         <p>Email: {seller.email}</p>
-        <p>{seller.rating.count === 0 ? "The Seller has no ratings yet" : `Rating:${seller.rating.average} | Total ratings: ${seller.rating.count}`}</p>
-
+        <p>
+          {count === 0
+            ? "The Seller has no ratings yet"
+            : `Rating: ${average} | Total ratings: ${count}`}
+        </p>
       </header>
+
+      <RatingForm seller={seller} />
 
       <Suspense fallback={<p>Loading seller listings...</p>}>
         <SellerListings sellerId={id} />
