@@ -112,7 +112,7 @@ export default function ChatRoom({ chatId, initialMessages, token, userId }) {
                 
                 {messages.map((msg) => {
                     // Check if the message belongs to the current user using the ID
-                    const isMe = msg.author?._id === userId;
+                    const isMe = msg.type !== 'system' && Boolean(userId) && Boolean(msg.author?._id) && String(msg.author._id) === String(userId);
                     
                     return (
                         <div key={msg._id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
