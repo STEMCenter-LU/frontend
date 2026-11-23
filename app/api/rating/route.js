@@ -8,7 +8,7 @@ export async function POST(req) {
 
     const body = await req.json();
 
-    const res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/rating`, {
+    const res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}api/v1/rating`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
