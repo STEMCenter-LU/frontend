@@ -27,7 +27,7 @@ async function EditListing({ params }) {
   const { id } = await params;
 
   const listing = await getListing(id);
-  if (!listing) return <p>Couldn't load this listing.</p>;
+  if (!listing) return <p>Couldn&apos;t load this listing.</p>;
 
   // only the owner gets the form. the service checks this too
   if (jwt.decode(token)?.id !== listing.Owner?._id) return <p>You can only edit your own listings.</p>;
