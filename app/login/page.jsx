@@ -13,7 +13,7 @@ import { errorMessage } from "@/app/util/errors";
 function GoogleError () {
     const code = useSearchParams().get("error");
     if (!code) return null;
-    return <p className="text-red-600">{code === "google_cancelled" ? "Google sign in was cancelled" : "Couldn't sign in with Google"}</p>;
+    return <p className="text-red-600">{code === "google_cancelled" ? "Google sign in was cancelled" : "Couldn&apos;t sign in with Google"}</p>;
 }
 
 export default function SignInLayout () {
