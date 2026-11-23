@@ -14,12 +14,12 @@ export default function Listing({
     return (
         <div className="flex flex-col md:flex-row gap-6 p-4">
 
-            {/* image on the left, the service stores one image url, so there's no carousel */}
+            
             <div className="flex-1 bg-black flex justify-center">
                 {listing.imageUrl && <img className="max-h-[80vh] object-contain" src={listing.imageUrl} alt={listing.title} />}
             </div>
 
-            {/* details on the right */}
+            
             <div className="md:w-96 flex flex-col gap-4">
                 <div>
                     <h1 className="text-2xl font-bold">{listing.title}</h1>
