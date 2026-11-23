@@ -27,7 +27,7 @@ async function ListingDetails({ params }) {
   const { id } = await params;
 
   const listing = await getListing(id);
-  if (!listing) return <p>Couldn't load this listing.</p>;
+  if (!listing) return <p>Couldn&apos;t load this listing.</p>;
 
   // the owner gets the edit and delete buttons. decode only, the service checks the token itself
   const isOwner = jwt.decode(token)?.id === listing.Owner?._id;

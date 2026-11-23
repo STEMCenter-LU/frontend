@@ -34,7 +34,7 @@ async function Listings({ searchParams }) {
 
     // getListings returns null if the listing service is down or errors
     const listings = await getListings(search);
-    if (!listings) return <p>Couldn't load listings.</p>;
+    if (!listings) return <p>Couldn&apos;t load listings.</p>;
 
     return (
         <>
