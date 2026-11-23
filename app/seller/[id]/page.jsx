@@ -42,7 +42,7 @@ async function SellerContent({ params }) {
 
 async function SellerListings({ sellerId }) {
   const allListings = await getListings();
-  if (!allListings) return <p>Couldn't load listings.</p>;
+  if (!allListings) return <p>Couldn&apos;t load listings.</p>;
 
   const listings = allListings.filter((listing) => {
     const ownerId =

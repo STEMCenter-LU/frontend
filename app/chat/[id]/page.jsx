@@ -49,7 +49,7 @@ async function ChatContent({ params }) {
     if (!res.ok) {
         return (
             <p className="p-4">
-                Couldn't load this chat. It may not exist or you may not have access.
+                Couldn&apos;t load this chat. It may not exist or you may not have access.
             </p>
         );
     }

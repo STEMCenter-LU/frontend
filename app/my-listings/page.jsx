@@ -38,11 +38,11 @@ export async function UserListings() {
 
   // getUser redirects to /login when signed out, returns null if the account service fails
   const user = await getUser(token);
-  if (!user) return <p>Couldn't load your account.</p>;
+  if (!user) return <p>Couldn&apos;t load your account.</p>;
 
   // getListings returns null if the listing service is down or errors
   const allListings = await getListings();
-  if (!allListings) return <p>Couldn't load your listings.</p>;
+  if (!allListings) return <p>Couldn&apos;t load your listings.</p>;
 
   // the service has no owner filter yet, so this user's are picked out here. Owner is populated with the full user
   const listings = allListings.filter((listing) => listing.Owner?._id === user._id);

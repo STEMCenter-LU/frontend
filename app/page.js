@@ -24,7 +24,7 @@ async function User() {
   const token = (await cookies()).get("authToken")?.value;
 
   const user = await getUser(token);
-  if (!user) return <p>Couldn't load your account.</p>;
+  if (!user) return <p>Couldn&apos;t load your account.</p>;
 
   return (
     <section>
