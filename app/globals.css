@@ -223,3 +223,83 @@ section h2{
     font-size: 2.5em;
     margin-left: 1em;
 }
+
+.rating-form {
+    background-color: #0a0a0a;
+    border: solid 2px #D6D6D6;
+    border-radius: 0.5em;
+    padding: 2em;
+    max-width: 600px;
+    margin: 2em auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+}
+
+.rating-form h3 {
+    font-size: 1.5em;
+    color: #D6D6D6;
+    margin-bottom: 0.5em;
+}
+
+.rating-form label {
+    font-size: 1.25em;
+    color: #D6D6D6;
+    margin-bottom: 0.5em;
+}
+
+.rating-form input[type="radio"] {
+    accent-color: #D6D6D6;
+    margin-right: 0.5em;
+    cursor: pointer;
+}
+
+.rating-form textarea {
+    border: solid 2px #D6D6D6;
+    border-radius: 0.5em;
+    color: #D6D6D6;
+    background-color: #0a0a0a;
+    padding: 0.5em;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.rating-form textarea:focus {
+    outline: none;
+    border-color: white;
+}
+
+.rating-form button {
+    background-color: #D6D6D6;
+    color: #0B0909;
+    border-radius: 0.5em;
+    padding: 0.5em 1em;
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 1em;
+    border: none;
+    transition: transform 0.2s;
+}
+
+.rating-form button:hover {
+    transform: scale(1.05);
+}
+
+.rating-error {
+    color: #ff6b6b;
+    border: 1px solid #ff6b6b;
+    padding: 0.5em;
+    border-radius: 0.5em;
+    background-color: #0a0a0a;
+    margin-bottom: 0.5em;
+}
+
+.rating-success {
+    color: #51cf66;
+    border: 1px solid #51cf66;
+    padding: 0.5em;
+    border-radius: 0.5em;
+    background-color: #0a0a0a;
+    margin-bottom: 0.5em;
+}
