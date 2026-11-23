@@ -1,7 +1,7 @@
-
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import ChatRoom from "@/app/components/ChatRoom";
 
 export default function ChatPage({ params }) {
@@ -13,6 +13,7 @@ export default function ChatPage({ params }) {
 }
 
 async function ChatContent({ params }) {
+    await connection();
     const { id } = await params;
     const token = (await cookies()).get("authToken")?.value;
 

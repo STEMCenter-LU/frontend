@@ -223,3 +223,132 @@ section h2{
     font-size: 2.5em;
     margin-left: 1em;
 }
+
+.chat-overview {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+}
+
+.chat-overview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.chat-overview-header h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #D6D6D6;
+}
+
+.chat-status-text {
+    font-size: 0.95rem;
+    color: #D6D6D6;
+}
+
+.chat-error-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.5em;
+    border: 2px solid #8C8C8C;
+    background-color: #0B0909;
+    color: #D6D6D6;
+}
+
+.chat-empty-box {
+    padding: 2rem;
+    text-align: center;
+    border-radius: 0.5em;
+    border: 2px solid #8C8C8C;
+    background-color: #0a0a0a;
+    color: #D6D6D6;
+}
+
+.chat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.85rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    
+}
+
+.chat-card-link {
+    display: block;
+    height: 100%;
+    padding: 1rem;
+    border-radius: 0.5em;
+    border: 2px solid #8C8C8C;
+    background-color: #0a0a0a;
+    color: #D6D6D6;
+    text-decoration: none;
+}
+
+.chat-card-link:hover {
+    border-color: #D6D6D6;
+    background-color: #0B0909;
+}
+
+.chat-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.chat-card-title {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: #D6D6D6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-card-time {
+    font-size: 0.8rem;
+    color: #8C8C8C;
+    flex-shrink: 0;
+}
+
+.chat-card-preview {
+    font-size: 0.92rem;
+    color: #D6D6D6;
+    opacity: 0.85;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-load-more-wrap {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: center;
+}
+
+.chat-btn {
+    padding: 0.55rem 1rem;
+    border-radius: 0.5em;
+    border: 2px solid #D6D6D6;
+    background-color: #0a0a0a;
+    color: #D6D6D6;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.chat-btn:hover:not(:disabled) {
+    background-color: #D6D6D6;
+    color: #0a0a0a;
+}
+
+.chat-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

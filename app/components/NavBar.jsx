@@ -16,6 +16,7 @@ export function NavBar () {
                     {/*}*/}
                     <Link href="/listings" className={button.Light}>Listings</Link>
                     <Link href="/my-listings" className={button.Light}>My Listings</Link>
+                    <Link href="/chat" className={button.Light}>Chats</Link>
                     <span className="mx-2 h-6 w-px bg-white/20" aria-hidden="true" />
 
                     <SignOutButton />
