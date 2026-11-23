@@ -1,0 +1,55 @@
+
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import ChatRoom from "@/app/components/ChatRoom";
+
+export default function ChatPage({ params }) {
+    return (
+        <Suspense fallback={<p>Loading chat...</p>}>
+            <ChatContent params={params} />
+        </Suspense>
+    );
+}
+
+async function ChatContent({ params }) {
+    const { id } = await params;
+    const token = (await cookies()).get("authToken")?.value;
+
+    if (!token) redirect("/login");
+
+    const baseUrl = (
+        process.env.ACCOUNT_SERVICE_URL || "https://lamp.vops.cc"
+    ).replace(/\/+$/, "");
+
+    const res = await fetch(
+        `${baseUrl}/api/v1/groupchat/${id}/messages`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+            cache: "no-store",
+        }
+    );
+
+    if (!res.ok) {
+        return (
+            <p className="p-4">
+                Couldn't load this chat. It may not exist or you may not have access.
+            </p>
+        );
+    }
+
+    const initialMessages = await res.json();
+
+    return (
+        <div className="max-w-2xl mx-auto p-4">
+            <h1 className="text-2xl font-bold mb-4">Chat</h1>
+            <ChatRoom
+                chatId={id}
+                initialMessages={initialMessages}
+                token={token}
+            />
+        </div>
+    );
+}

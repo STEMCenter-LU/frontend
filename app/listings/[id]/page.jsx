@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 
 import ListingView from "@/app/components/Listing";
 import DeleteListingButton from "@/app/components/DeleteListingButton";
+import MessageSellerButton from "@/app/components/MessageSellerButton";
 import { getListing } from "../../util/functions";
 import { button } from "../../util/styles";
 
@@ -32,14 +33,21 @@ async function ListingDetails({ params }) {
   const isOwner = jwt.decode(token)?.id === listing.Owner?._id;
 
   return (
-    <>
-      <ListingView listing={listing} />
-      {isOwner && (
-        <div className="flex gap-2 p-4">
-          <Link href={`/listings/edit/${listing._id}`} className={button.Light}>Edit</Link>
-          <DeleteListingButton id={listing._id} />
-        </div>
-      )}
-    </>
-  );
+  <>
+    <ListingView listing={listing} />
+
+    {isOwner && (
+      <div className="flex gap-2 p-4">
+        <Link href={`/listings/edit/${listing._id}`} className={button.Light}>Edit</Link>
+        <DeleteListingButton id={listing._id} />
+      </div>
+    )}
+
+    {!isOwner && (
+      <div className="flex gap-2 p-4">
+        <MessageSellerButton listingId={listing._id} isOwner={isOwner} />
+      </div>
+    )}
+  </>
+);
 }
