@@ -46,7 +46,7 @@ async function SellerContent({ params }) {
         
 
       </header>
-      <RatingForm seller={seller}/>
+      <RatingForm sellerId={seller._id ?? seller.id ?? id} />
       <Suspense fallback={<p>Loading seller listings...</p>}>
         <SellerListings sellerId={id} />
       </Suspense>

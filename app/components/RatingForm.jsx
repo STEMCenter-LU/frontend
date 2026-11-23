@@ -1,64 +1,95 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 
-export default function RatingForm({ seller }) {
-    const router = useRouter();
-    const [pickedRating, setPickedRating] = useState(null);
+export default function RatingForm({ sellerId }) {
+    const [rating, setRating] = useState(0);
     const [comment, setComment] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
 
     async function handleSubmit(e) {
         e.preventDefault();
-        if (pickedRating === null || !seller?._id) return;
+        setError('');
+        setSuccess('');
 
-        const res = await fetch('/api/rating', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                reviewee: seller._id,
-                rating: pickedRating,
-                comment,
-            }),
-        });
-
-        if (!res.ok) {
-            setError(await res.text());
+        if (!rating || rating < 1 || rating > 5) {
+            setError('Please select a rating between 1 and 5.');
             return;
         }
 
-        setError('');
-        setPickedRating(null);
-        setComment('');
-        router.refresh();
+        setIsSubmitting(true);
+
+        try {
+            const res = await fetch('/api/rating', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    reviewee: sellerId,
+                    rating: Number(rating),
+                    comment: comment.trim(),
+                }),
+            });
+
+            if (res.ok) {
+                setSuccess('Rating submitted successfully!');
+                setRating(0);
+                setComment('');
+            } else if (res.status === 403) {
+                setError('You have already rated this user.');
+            } else {
+                const errorData = await res.json().catch(() => ({}));
+                setError(errorData.error || 'Failed to submit rating.');
+            }
+        } catch {
+            setError('Network error while submitting rating.');
+        } finally {
+            setIsSubmitting(false);
+        }
     }
 
     return (
-        <form onSubmit={handleSubmit}>
-            {[1, 2, 3, 4, 5].map((num) => (
-                <label key={num}>
-                    <input
-                        type="radio"
-                        name="rating"
-                        value={num}
-                        checked={pickedRating === num}
-                        onChange={() => setPickedRating(num)}
-                    />
-                    {num}
-                </label>
-            ))}
+        <form onSubmit={handleSubmit} className="rating-form">
+            <h3>Rate this Seller</h3>
 
-            <textarea
-                placeholder="Optional comment"
-                maxLength={500}
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-            />
+            {error && <p className="rating-error">{error}</p>}
+            {success && <p className="rating-success">{success}</p>}
 
-            {error && <p>{error}</p>}
+            <div>
+                <label>Rating *</label>
+                <div style={{ display: 'flex', gap: '1em', flexWrap: 'wrap' }}>
+                    {[1, 2, 3, 4, 5].map((val) => (
+                        <label key={val} style={{ display: 'flex', alignItems: 'center', fontSize: '1em' }}>
+                            <input
+                                type="radio"
+                                name="rating"
+                                value={val}
+                                checked={rating === val}
+                                onChange={(e) => setRating(Number(e.target.value))}
+                                required
+                            />
+                            {val} ★
+                        </label>
+                    ))}
+                </div>
+            </div>
 
-            <button type="submit" disabled={pickedRating === null}>Submit</button>
+            <div>
+                <label htmlFor="comment">Comment (Optional)</label>
+                <textarea
+                    id="comment"
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    maxLength={500}
+                    rows={4}
+                    placeholder="Share your experience..."
+                />
+            </div>
+
+            <button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Submitting...' : 'Submit Rating'}
+            </button>
         </form>
     );
 }
