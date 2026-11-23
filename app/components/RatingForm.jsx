@@ -1,8 +1,9 @@
 'use client';
-
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 export default function RatingForm({ sellerId }) {
+    const router = useRouter();
     const [rating, setRating] = useState(0);
     const [comment, setComment] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,6 +37,8 @@ export default function RatingForm({ sellerId }) {
                 setSuccess('Rating submitted successfully!');
                 setRating(0);
                 setComment('');
+                //refreshing the router to update the values 
+                router.refresh(); 
             } else if (res.status === 403) {
                 setError('You have already rated this user.');
             } else {
