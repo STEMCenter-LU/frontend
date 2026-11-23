@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -49,58 +49,77 @@ export default function ChatPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
 
-  async function fetchChats(targetPage, { append = false } = {}) {
-    if (append) {
-      setLoadingMore(true);
-    } else {
-      setLoading(true);
-    }
-    setError('');
-
-    try {
-      const res = await fetch(`/api/groupchat/list?page=${targetPage}`, {
-        cache: 'no-store',
-      });
-
-      if (res.status === 401) {
-        router.replace('/login');
-        return;
+  const loadPage = useCallback(
+    async (targetPage, { append = false, isActive = () => true } = {}) => {
+      if (append) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
       }
+      setError('');
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error || 'Failed to load conversations.');
-        return;
-      }
+      try {
+        const res = await fetch(`/api/groupchat/list?page=${targetPage}`, {
+          cache: 'no-store',
+        });
 
-      const incoming = Array.isArray(data.chats) ? data.chats : [];
-      setChats((prev) => {
-        if (!append) return incoming;
-        const seen = new Set(prev.map((c) => String(c._id)));
-        const merged = [...prev];
-        for (const item of incoming) {
-          const id = String(item._id);
-          if (!seen.has(id)) {
-            seen.add(id);
-            merged.push(item);
-          }
+        if (!isActive()) return;
+
+        if (res.status === 401) {
+          router.replace('/login');
+          return;
         }
-        return merged;
-      });
 
-      setPage(Number(data.page) || targetPage);
-      setHasMore(Boolean(data.hasMore));
-    } catch {
-      setError('Network error while loading conversations.');
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  }
+        const data = await res.json().catch(() => ({}));
+        if (!isActive()) return;
+
+        if (!res.ok) {
+          setError(data.error || 'Failed to load conversations.');
+          return;
+        }
+
+        const incoming = Array.isArray(data.chats) ? data.chats : [];
+        setChats((prev) => {
+          if (!append) return incoming;
+          const seen = new Set(prev.map((c) => String(c._id)));
+          const merged = [...prev];
+          for (const item of incoming) {
+            const id = String(item._id);
+            if (!seen.has(id)) {
+              seen.add(id);
+              merged.push(item);
+            }
+          }
+          return merged;
+        });
+
+        setPage(Number(data.page) || targetPage);
+        setHasMore(Boolean(data.hasMore));
+      } catch {
+        if (isActive()) {
+          setError('Network error while loading conversations.');
+        }
+      } finally {
+        if (isActive()) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
+    },
+    [router]
+  );
 
   useEffect(() => {
-    fetchChats(1, { append: false });
-  }, []);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) {
+        loadPage(1, { append: false, isActive: () => active });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadPage]);
 
   return (
     <main className="chat-overview">
@@ -115,7 +134,7 @@ export default function ChatPage() {
           <p>{error}</p>
           <button
             type="button"
-            onClick={() => fetchChats(1, { append: false })}
+            onClick={() => loadPage(1, { append: false })}
             className="chat-btn"
           >
             Retry
@@ -153,7 +172,7 @@ export default function ChatPage() {
               <button
                 type="button"
                 disabled={loadingMore}
-                onClick={() => fetchChats(page + 1, { append: true })}
+                onClick={() => loadPage(page + 1, { append: true })}
                 className="chat-btn"
               >
                 {loadingMore ? 'Loading...' : 'Load more'}
