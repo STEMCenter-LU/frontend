@@ -33,39 +33,38 @@ async function ProfileContent() {
     : Number((ratings.reduce((sum, r) => sum + r.rating, 0) / count).toFixed(1));
 
   return (
-    <>
-      <header>
-        <h1>My Profile</h1>
-        {user.avatarUrl
-          ? <img src={user.avatarUrl} alt="Avatar" width={96} height={96} />
-          : <p>(No avatar)</p>}
-        <p>{user.firstName} {user.lastName}</p>
-        <p>Email: {user.email}</p>
-      </header>
+    // plain divs on purpose: the global `section` rule in globals.css forces 80vh height
+    <div className="mx-auto max-w-xl p-4 flex flex-col gap-4">
+      <h1 className="text-2xl font-bold">My Profile</h1>
 
-      <section>
-        <h2>School</h2>
+      <div className="flex items-center gap-4">
+        {user.avatarUrl
+          ? <img src={user.avatarUrl} alt="Avatar" width={80} height={80} className="rounded-full" />
+          : <div className="w-20 h-20 rounded-full border flex items-center justify-center text-sm">No avatar</div>}
+        <div>
+          <p className="text-lg font-medium">{user.firstName} {user.lastName}</p>
+          <p>{user.email}</p>
+        </div>
+      </div>
+
+      <div className="border rounded p-4 flex flex-col gap-1">
         <p>School: {user.school?.name ?? "Not set"}</p>
         <p>Program: {user.program?.name ?? "Not set"}</p>
         <p>
           Years: {user.startStudyYear ?? "?"} - {user.endStudyYear ?? "?"}
           {user.isAlumni && " (Alumni)"}
         </p>
-      </section>
-
-      <section>
-        <h2>Rating</h2>
         <p>
           {count === 0
-            ? "You have no ratings yet"
+            ? "Rating: no ratings yet"
             : `Rating: ${average} ★ | Total ratings: ${count}`}
         </p>
-      </section>
+      </div>
 
       <div className="flex gap-2">
         <Link href="/profile/edit" className={button.Dark}>Edit Profile</Link>
         <Link href="/my-listings" className={button.Light}>My Listings</Link>
       </div>
-    </>
+    </div>
   );
 }
