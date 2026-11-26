@@ -62,7 +62,10 @@ async function ProfileContent() {
         </p>
       </section>
 
-      <Link href="/my-listings" className={button.Light}>My Listings</Link>
+      <div className="flex gap-2">
+        <Link href="/profile/edit" className={button.Dark}>Edit Profile</Link>
+        <Link href="/my-listings" className={button.Light}>My Listings</Link>
+      </div>
     </>
   );
 }
