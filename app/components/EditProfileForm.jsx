@@ -123,12 +123,12 @@ export default function EditProfileForm({ user }) {
             <div className="flex flex-col gap-1">
                 <label htmlFor="StartStudyYear">Start Year</label>
                 <input id="StartStudyYear" className="border rounded p-2" type="text" placeholder="2024" value={startStudyYear} onChange={handleYear(setStartStudyYear)} />
-                {errors.startStudyYear && <p className="text-red-600">{errors.startStudyYear}</p>}
+                {errors.startStudyYear && <p className="text-danger">{errors.startStudyYear}</p>}
             </div>
             <div className="flex flex-col gap-1">
                 <label htmlFor="EndStudyYear">End Year</label>
                 <input id="EndStudyYear" className="border rounded p-2" type="text" placeholder="2028" value={endStudyYear} onChange={handleYear(setEndStudyYear)} />
-                {errors.endStudyYear && <p className="text-red-600">{errors.endStudyYear}</p>}
+                {errors.endStudyYear && <p className="text-danger">{errors.endStudyYear}</p>}
             </div>
 
             <button className={button.Dark} type="submit">Save</button>

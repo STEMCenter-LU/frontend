@@ -42,12 +42,12 @@ async function Listings({ searchParams }) {
 
             {/* empty states: nothing matched the search, or nothing is listed at all */}
             {listings.length === 0 ? (
-                <p className="p-4 text-zinc-500">
+                <p className="p-4 text-muted">
                     {search ? `No listings match "${search}".` : "Nothing is listed yet."}
                 </p>
             ) : (
                 <>
-                    {search && <p className="px-4 pt-4 text-sm text-zinc-500">{listings.length} {listings.length === 1 ? "result" : "results"} for &quot;{search}&quot;</p>}
+                    {search && <p className="px-4 pt-4 text-sm text-muted">{listings.length} {listings.length === 1 ? "result" : "results"} for &quot;{search}&quot;</p>}
                     <ul className={gallery}>
                         {listings.map((listing) => (
                             <li key={listing._id}>

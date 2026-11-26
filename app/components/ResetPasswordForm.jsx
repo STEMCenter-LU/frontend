@@ -48,7 +48,7 @@ export default function ResetPasswordForm({ token: tokenFromUrl }) {
         return (
             <div className="flex flex-col gap-4 max-w-md">
                 <p>Your password has been reset.</p>
-                <Link className="bg-blue-600 text-white rounded p-2 text-center" href="/login">Sign in</Link>
+                <Link className="bg-primary text-on-primary rounded p-2 text-center" href="/login">Sign in</Link>
             </div>
         );
     }
@@ -58,23 +58,23 @@ export default function ResetPasswordForm({ token: tokenFromUrl }) {
             <div className="flex flex-col gap-1">
                 <label htmlFor="Token">Reset code</label>
                 <input id="Token" className="border rounded p-2" value={token} onChange={e => setToken(e.target.value)} type="text" placeholder="Code from the reset email" />
-                {errors.token && <p className="text-red-600">{errors.token}</p>}
+                {errors.token && <p className="text-danger">{errors.token}</p>}
             </div>
             <div className="flex flex-col gap-1">
                 <label htmlFor="Password">New password</label>
                 <input id="Password" className="border rounded p-2" value={password} onChange={e => setPassword(e.target.value)} type="password" placeholder="New password" />
-                {errors.password && <p className="text-red-600">{errors.password}</p>}
+                {errors.password && <p className="text-danger">{errors.password}</p>}
             </div>
             <div className="flex flex-col gap-1">
                 <label htmlFor="ConfirmPassword">Confirm new password</label>
                 <input id="ConfirmPassword" className="border rounded p-2" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} type="password" placeholder="Confirm new password" />
-                {errors.confirmPassword && <p className="text-red-600">{errors.confirmPassword}</p>}
+                {errors.confirmPassword && <p className="text-danger">{errors.confirmPassword}</p>}
             </div>
 
-            {error && <p className="text-red-600">{error}</p>}
+            {error && <p className="text-danger">{error}</p>}
 
-            <button className="bg-blue-600 text-white rounded p-2" type="submit">Reset password</button>
-            <Link className="text-blue-600 underline" href="/forgot-password">Need a new code?</Link>
+            <button className="bg-primary text-on-primary rounded p-2" type="submit">Reset password</button>
+            <Link className="text-primary underline" href="/forgot-password">Need a new code?</Link>
         </form>
     );
 }

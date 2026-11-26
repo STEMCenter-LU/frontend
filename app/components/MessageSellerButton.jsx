@@ -53,7 +53,7 @@ export default function MessageSellerButton({ listingId, isOwner }) {
         <button 
             onClick={handleMessageClick} 
             disabled={isLoading} // <-- ADDED
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="bg-primary text-on-primary px-4 py-2 rounded hover:bg-primary-hover disabled:bg-border disabled:cursor-not-allowed"
         >
             {isLoading ? 'Opening...' : 'Message Seller'}
         </button>

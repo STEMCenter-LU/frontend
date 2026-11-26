@@ -1,21 +1,56 @@
 @import "tailwindcss";
 
+/* Brand palette: warm neutrals, coral primary, sage accent */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #FAF7F2;
+  --surface: #FFFFFF;
+  --foreground: #2B2622;
+  --muted: #7A716A;
+  --border: #E8E1D8;
+  --primary: #E07A5F;
+  --primary-hover: #C9644A;
+  --on-primary: #FFFFFF;
+  --accent: #81B29A;
+  --highlight: #F2CC8F;
+  --danger: #D1495B;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1A1816;
+    --surface: #24211E;
+    --foreground: #F2EDE6;
+    --muted: #A39A91;
+    --border: #3A3530;
+    --primary: #EE8F75;
+    --primary-hover: #F4A58F;
+    --on-primary: #1A1816;
+    --accent: #93C4AC;
+    --highlight: #D9B677;
+    --danger: #E5687A;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-highlight: var(--highlight);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* plain `border` classes use the palette border instead of currentColor */
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--border);
   }
 }
 
@@ -49,7 +84,7 @@ body {
 @media screen and (max-width:775px){
     #cookie{
         width: 100%;
-        border: blue;
+        border: var(--primary);
     }
 }
 
@@ -66,7 +101,7 @@ body {
 
 
 .create-button{
-    border: solid 2px white;
+    border: solid 2px var(--border);
     padding: 1em;
     border-radius: 0.5em;
     margin-left: 0.5em;
@@ -77,23 +112,23 @@ body {
     width: 80%;
     margin-left: 2em;
     margin-right: 2em;
-    color: white;
+    color: var(--foreground);
 }
 
 
 .login-container :first-of-type button, .login-container > div {
-    background-color: #D6D6D6;
-    color: #0B0909;
+    background-color: var(--primary);
+    color: var(--on-primary);
     border-radius: 0.5em;
 }
 
 .login-container button{
-    color: white;
+    color: var(--foreground);
     
 }
 
 .login-container button:hover{
-    color: rgb(104, 103, 103);
+    color: var(--muted);
     text-decoration: underline;
     
 }
@@ -105,24 +140,24 @@ header h1{
 
 
 body{
-    background: #44444C;
-    color: #D6D6D6;
+    background: var(--background);
+    color: var(--foreground);
 
 
 }
 
 .create-listing-button{    
-    color: #D6D6D6;
+    color: var(--foreground);
     font-size: 1.2em;
     padding: 0.5em;
     border-radius: 0.5em;
     margin-left: 1.5em;
-    background-color: #0a0a0a;
+    background-color: var(--on-primary);
 }
 
 .create-listing-button:hover{
-    color: black;
-    background-color: #D6D6D6;
+    color: var(--on-primary);
+    background-color: var(--primary);
     transform: scale(2);
 }
 
@@ -148,27 +183,27 @@ body{
 
 .create-listing-container form{
     width: 100%;
-    background-color: #0a0a0a;
+    background-color: var(--on-primary);
     display: flex;
     flex-direction: column;
     gap: 0.75em;               /* spacing between fields */
     padding: 2em;
     border-radius: 0.5em;
-    border: solid black 2px;
+    border: solid var(--border) 2px;
     /* remove height: 100%, align-content and justify-content, which don't do anything useful here */
 }
 
 .create-listing-container form label{
     font-size: 1.25em;
     margin-bottom: 0.5em;
-    color: #D6D6D6;
+    color: var(--foreground);
 }
 
 .create-listing-container input, .create-listing-container textarea{
-    border: solid 2px #D6D6D6;
+    border: solid 2px var(--border);
     border-radius: 0.5em;
-    color: #D6D6D6;
-    background-color: #0a0a0a;
+    color: var(--foreground);
+    background-color: var(--on-primary);
     padding: 0.5em;
 }
 
@@ -180,15 +215,15 @@ body{
 
 }
 .menu-options >*{
-    border: solid 2px white;
+    border: solid 2px var(--border);
     font-size: 2em;
     font-weight: bold;
     padding: 1em;
     margin: 0.5em;
     width: 50%;
-    background-color: #D6D6D6;
+    background-color: var(--primary);
     border-radius: 0.25em;
-    color: #0a0a0a;
+    color: var(--on-primary);
 }
 
 .menu-options >*:hover{
@@ -198,10 +233,10 @@ body{
 
 
 #compact-view-container{
-    background-color: #0B0909;
+    background-color: var(--on-primary);
     font-size: 2em;
     border-radius: 0.25em;
-    border: #8C8C8C;
+    border: var(--border);
 
 }
 
@@ -240,12 +275,12 @@ section h2{
 .chat-overview-header h1 {
     font-size: 2rem;
     font-weight: bold;
-    color: #D6D6D6;
+    color: var(--foreground);
 }
 
 .chat-status-text {
     font-size: 0.95rem;
-    color: #D6D6D6;
+    color: var(--foreground);
 }
 
 .chat-error-box {
@@ -255,18 +290,18 @@ section h2{
     gap: 1rem;
     padding: 1rem;
     border-radius: 0.5em;
-    border: 2px solid #8C8C8C;
-    background-color: #0B0909;
-    color: #D6D6D6;
+    border: 2px solid var(--border);
+    background-color: var(--on-primary);
+    color: var(--foreground);
 }
 
 .chat-empty-box {
     padding: 2rem;
     text-align: center;
     border-radius: 0.5em;
-    border: 2px solid #8C8C8C;
-    background-color: #0a0a0a;
-    color: #D6D6D6;
+    border: 2px solid var(--border);
+    background-color: var(--on-primary);
+    color: var(--foreground);
 }
 
 .chat-grid {
@@ -284,15 +319,15 @@ section h2{
     height: 100%;
     padding: 1rem;
     border-radius: 0.5em;
-    border: 2px solid #8C8C8C;
-    background-color: #0a0a0a;
-    color: #D6D6D6;
+    border: 2px solid var(--border);
+    background-color: var(--on-primary);
+    color: var(--foreground);
     text-decoration: none;
 }
 
 .chat-card-link:hover {
-    border-color: #D6D6D6;
-    background-color: #0B0909;
+    border-color: var(--primary);
+    background-color: var(--on-primary);
 }
 
 .chat-card-top {
@@ -306,7 +341,7 @@ section h2{
 .chat-card-title {
     font-size: 1.05rem;
     font-weight: bold;
-    color: #D6D6D6;
+    color: var(--foreground);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -314,13 +349,13 @@ section h2{
 
 .chat-card-time {
     font-size: 0.8rem;
-    color: #8C8C8C;
+    color: var(--muted);
     flex-shrink: 0;
 }
 
 .chat-card-preview {
     font-size: 0.92rem;
-    color: #D6D6D6;
+    color: var(--foreground);
     opacity: 0.85;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -336,16 +371,16 @@ section h2{
 .chat-btn {
     padding: 0.55rem 1rem;
     border-radius: 0.5em;
-    border: 2px solid #D6D6D6;
-    background-color: #0a0a0a;
-    color: #D6D6D6;
+    border: 2px solid var(--border);
+    background-color: var(--on-primary);
+    color: var(--foreground);
     font-size: 0.95rem;
     cursor: pointer;
 }
 
 .chat-btn:hover:not(:disabled) {
-    background-color: #D6D6D6;
-    color: #0a0a0a;
+    background-color: var(--primary);
+    color: var(--on-primary);
 }
 
 .chat-btn:disabled {
@@ -353,8 +388,8 @@ section h2{
     cursor: not-allowed;
 }
 .rating-form {
-    background-color: #0a0a0a;
-    border: solid 2px #D6D6D6;
+    background-color: var(--on-primary);
+    border: solid 2px var(--border);
     border-radius: 0.5em;
     padding: 2em;
     max-width: 600px;
@@ -366,27 +401,27 @@ section h2{
 
 .rating-form h3 {
     font-size: 1.5em;
-    color: #D6D6D6;
+    color: var(--foreground);
     margin-bottom: 0.5em;
 }
 
 .rating-form label {
     font-size: 1.25em;
-    color: #D6D6D6;
+    color: var(--foreground);
     margin-bottom: 0.5em;
 }
 
 .rating-form input[type="radio"] {
-    accent-color: #D6D6D6;
+    accent-color: var(--primary);
     margin-right: 0.5em;
     cursor: pointer;
 }
 
 .rating-form textarea {
-    border: solid 2px #D6D6D6;
+    border: solid 2px var(--border);
     border-radius: 0.5em;
-    color: #D6D6D6;
-    background-color: #0a0a0a;
+    color: var(--foreground);
+    background-color: var(--on-primary);
     padding: 0.5em;
     resize: vertical;
     font-family: inherit;
@@ -394,12 +429,12 @@ section h2{
 
 .rating-form textarea:focus {
     outline: none;
-    border-color: white;
+    border-color: var(--primary);
 }
 
 .rating-form button {
-    background-color: #D6D6D6;
-    color: #0B0909;
+    background-color: var(--primary);
+    color: var(--on-primary);
     border-radius: 0.5em;
     padding: 0.5em 1em;
     font-size: 1.2em;
@@ -415,19 +450,19 @@ section h2{
 }
 
 .rating-error {
-    color: #ff6b6b;
-    border: 1px solid #ff6b6b;
+    color: var(--danger);
+    border: 1px solid var(--danger);
     padding: 0.5em;
     border-radius: 0.5em;
-    background-color: #0a0a0a;
+    background-color: var(--on-primary);
     margin-bottom: 0.5em;
 }
 
 .rating-success {
-    color: #51cf66;
-    border: 1px solid #51cf66;
+    color: var(--accent);
+    border: 1px solid var(--accent);
     padding: 0.5em;
     border-radius: 0.5em;
-    background-color: #0a0a0a;
+    background-color: var(--on-primary);
     margin-bottom: 0.5em;
 }
