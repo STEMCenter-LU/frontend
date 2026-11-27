@@ -12,20 +12,20 @@
   "dependencies": {
     "cookie-parser": "^1.4.7",
     "jsonwebtoken": "^9.0.3",
-    "next": "16.4.3",
-    "openid-client": "^6.8.8",
+    "next": "^16.4.6",
+    "openid-client": "^6.9.1",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
     "passport-local-mongoose": "^9.2.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "^4",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.3",
-    "tailwindcss": "^4",
-    "vitest": "^5.1.0"
+    "@tailwindcss/turbopack": "^4.3.5",
+    "eslint": "^10.15.0",
+    "eslint-config-next": "^16.4.6",
+    "tailwindcss": "^4.3.5",
+    "vitest": "^5.1.2"
   }
 }
