@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import ReportButton from '@/app/components/ReportButton';
 
 export default function ChatRoom({ chatId, initialMessages, token, userId }) {
     const [messages, setMessages] = useState(initialMessages || []);
     const [inputText, setInputText] = useState('');
     const [isConnected, setIsConnected] = useState(false);
+    const [selectedId, setSelectedId] = useState(null); // the message whose Report option is showing
     const wsRef = useRef(null);
     const messagesEndRef = useRef(null);
 
@@ -113,10 +115,13 @@ export default function ChatRoom({ chatId, initialMessages, token, userId }) {
                 {messages.map((msg) => {
                     // Check if the message belongs to the current user using the ID
                     const isMe = msg.type !== 'system' && Boolean(userId) && Boolean(msg.author?._id) && String(msg.author._id) === String(userId);
+                    const canReport = !isMe && msg.type !== 'system';
+                    const isSelected = selectedId === msg._id;
                     
                     return (
                         <div key={msg._id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-[75%] p-3 rounded-lg shadow-sm ${
+                            {/* clicking someone else's message shows its Report option, clicking again hides it */}
+                            <div onClick={() => canReport && setSelectedId(isSelected ? null : msg._id)} className={`max-w-[75%] p-3 rounded-lg shadow-sm ${canReport ? 'cursor-pointer' : ''} ${isSelected ? 'ring-2 ring-primary/50' : ''} ${
                                 isMe ? 'bg-primary text-on-primary' : 'bg-surface text-foreground border'
                             }`}>
                                 {!isMe && msg.type !== 'system' && (
@@ -128,6 +133,12 @@ export default function ChatRoom({ chatId, initialMessages, token, userId }) {
                                 <p className={`text-[10px] mt-1 text-right ${isMe ? 'text-on-primary' : 'text-muted'}`}>
                                     {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                 </p>
+                                {isSelected && (
+                                    // stop clicks here (and in the dialog) from toggling the message
+                                    <div onClick={(e) => e.stopPropagation()} className="mt-2 pt-2 border-t text-right">
+                                        <ReportButton type="message" targetId={msg._id} className="text-xs font-medium text-danger hover:underline cursor-pointer" />
+                                    </div>
+                                )}
                             </div>
                         </div>
                     );
