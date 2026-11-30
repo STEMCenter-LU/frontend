@@ -16,10 +16,8 @@ export async function POST(req) {
         body: JSON.stringify(body),
     });
 
-    // TODO: the backend has no report endpoint yet, so a 404 counts as sent for now (the report isn't stored).
-    // once POST /api/v1/report exists, delete the next line and bring back the error below it
-    if (res.status === 404) return Response.json({ ok: true }, { status: 201 });
-    // if (res.status === 404) return Response.json({ error: "Reporting isn't live on the server yet" }, { status: 503 });
+    // 404 = the listing or message was deleted before the report went through
+    if (res.status === 404) return Response.json({ error: "That listing or message no longer exists" }, { status: 404 });
     if (!res.ok) return Response.json({ error: "Couldn't send the report. Please try again." }, { status: res.status });
 
     return Response.json({ ok: true }, { status: 201 });
