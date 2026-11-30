@@ -339,6 +339,8 @@ section h2{
 }
 
 .chat-card-title {
+    flex: 1;
+    min-width: 0;
     font-size: 1.05rem;
     font-weight: bold;
     color: var(--foreground);
@@ -465,4 +467,44 @@ section h2{
     border-radius: 0.5em;
     background-color: var(--on-primary);
     margin-bottom: 0.5em;
+}
+/* the new-message pop-up slides up into place, unless the user has asked for less motion */
+@media (prefers-reduced-motion: no-preference) {
+    .toast-in {
+        animation: toast-in 200ms ease-out;
+    }
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* a chat with messages you haven't read yet */
+.chat-card-unread {
+    border-color: var(--primary);
+}
+
+.chat-card-unread .chat-card-preview {
+    font-weight: bold;
+    opacity: 1;
+}
+
+.chat-unread-count {
+    flex-shrink: 0;
+    min-width: 1.25rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.75rem;
+    font-weight: bold;
+    line-height: 1.25rem;
+    text-align: center;
 }
