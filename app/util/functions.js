@@ -96,20 +96,22 @@ export async function getUserById(id, token) {
 // the listing service url, with ?q= when there is a search keyword
 // the service matches q against title, description and tags (any case). no keyword = every listing
 // the service only sends 10 listings unless we pass ?limit=, and 100 is the most it allows (no pagination yet)
-export function listingsUrl(search) {
+// sold listings are left out unless all is true (profiles and my listings still show them)
+export function listingsUrl(search, all = false) {
     const params = new URLSearchParams({ limit: "100" });
     const keyword = (search ?? "").trim();
     if (keyword) params.set("q", keyword);
+    if (all) params.set("status", "all");
     return `${process.env.LISTING_SERVICE_URL}/api/v1/listing?${params}`;
 }
 
 // server only: fetch every listing, or only the ones matching search. returns the array (each Owner populated), or null if the call fails
 // GET /api/v1/listing is public, so no token is needed. the service does the searching
-export async function getListings(search) {
+export async function getListings(search, { all = false } = {}) {
     // fetch throws if the service isn't running at all
     let res;
     try {
-        res = await fetch(listingsUrl(search));
+        res = await fetch(listingsUrl(search, all));
     } catch (err) {
         console.log(`getListings error: listing service unreachable at ${process.env.LISTING_SERVICE_URL} (${err.cause?.code ?? err.message})`);
         return null;
@@ -144,4 +146,25 @@ export async function getListing(id) {
 
     // the service answers with the listing itself
     return await res.json();
+}
+
+// server only: the people who messaged the owner about a listing, as users. these are who it can be marked sold to
+// the chat list is paged 10 at a time, so keep asking until there are no more
+export async function getListingBuyers(listingId, token) {
+    const chats = [];
+    for (let page = 1; ; page++) {
+        const res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/groupchat/list?page=${page}`, {
+            headers: { "Authorization": `Bearer ${token}` },
+            cache: "no-store",
+        }).catch(() => null);
+        if (!res?.ok) break;
+        const data = await res.json();
+        chats.push(...data.chats);
+        if (!data.hasMore) break;
+    }
+
+    // whoever started the chat is the one asking to buy
+    const buyerIds = chats.filter((chat) => chat.listing === listingId).map((chat) => chat.creator);
+    const buyers = await Promise.all(buyerIds.map((id) => getUserById(id, token)));
+    return buyers.filter(Boolean);
 }
