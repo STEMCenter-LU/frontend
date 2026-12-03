@@ -1,7 +1,17 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { button } from "@/app/util/styles";
 import SignOutButton from "@/app/components/SignOutButton";
 import ChatsLink from "@/app/components/ChatsLink";
+import { isModerator } from "@/app/util/functions";
+
+// reads the cookie, so it sits in its own Suspense (cacheComponents). only moderators and admins see the link
+async function ModerationLink() {
+    const token = (await cookies()).get("authToken")?.value;
+    if (!isModerator(token)) return null;
+    return <Link href="/admin" className={button.Light}>Moderation</Link>;
+}
 
 export function NavBar () {
     return (
@@ -12,9 +22,9 @@ export function NavBar () {
                 </Link>
 
                 <div className="flex items-center gap-2">
-                    {/*{ //Dynamic based on perm level*/}
-                    {/*    user.type === "" && <Link href="/admin" className={button.Light}>Admin</Link>*/}
-                    {/*}*/}
+                    <Suspense fallback={null}>
+                        <ModerationLink />
+                    </Suspense>
                     <Link href="/listings" className={button.Light}>Listings</Link>
                     <Link href="/my-listings" className={button.Light}>My Listings</Link>
                     <ChatsLink />

@@ -47,13 +47,22 @@ describe("reporting content", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  // TODO: flip back to a 503 once the backend has POST /api/v1/report
-  test("counts a report as sent while the server has no report endpoint", async () => {
+  test("explains when the reported content no longer exists", async () => {
     fetch.mockResolvedValue(textResponse("Not Found", 404));
 
     const res = await POST(jsonRequest("http://localhost/api/report", report));
 
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(404);
+    expect((await res.json()).error).toBe("That listing or message no longer exists");
+  });
+
+  test("shows a general error when the server fails", async () => {
+    fetch.mockResolvedValue(textResponse("Server error", 500));
+
+    const res = await POST(jsonRequest("http://localhost/api/report", report));
+
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).toBe("Couldn't send the report. Please try again.");
   });
 
   describe("reporting a review", () => {

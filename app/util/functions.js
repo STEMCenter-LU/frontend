@@ -167,4 +167,39 @@ export async function getListingBuyers(listingId, token) {
     const buyerIds = chats.filter((chat) => chat.listing === listingId).map((chat) => chat.creator);
     const buyers = await Promise.all(buyerIds.map((id) => getUserById(id, token)));
     return buyers.filter(Boolean);
+
+// true if the token's roles include moderator or admin. decode only: the services check the token themselves, this just picks what the page shows
+export function isModerator(token) {
+    const roles = token ? jwt.decode(token)?.roles : null;
+    return Array.isArray(roles) && (roles.includes("moderator") || roles.includes("admin"));
+}
+
+// server only: fetch reports for the moderation queue. status is "open" or "resolved" (dismissed + removed)
+// returns the array, or null if the service is unreachable, the endpoint isn't deployed (404) or the call fails
+export async function getReports(token, status = "open") {
+    // no token / bad token = not signed in. redirect throws, so nothing after it runs
+    const payload = token ? jwt.decode(token) : null;
+    if (!payload?.id) redirect("/login");
+
+    // GET /api/v1/report?status= => reports, newest first. fetch throws if the service isn't running at all
+    let res;
+    try {
+        res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/report?status=${status}`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        });
+    } catch (err) {
+        console.log(`getReports error: account service unreachable at ${process.env.ACCOUNT_SERVICE_URL} (${err.cause?.code ?? err.message})`);
+        return null;
+    }
+
+    // expired token only shows up here as a 401
+    if (res.status === 401) redirect("/login");
+
+    // error handle: 403 (not a moderator), 404 (endpoint not deployed yet) or service error
+    if (!res.ok) {
+        console.log(`getReports error: ${res.status} ${await res.text()}`);
+        return null;
+    }
+
+    return await res.json();
 }
