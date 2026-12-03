@@ -21,6 +21,7 @@ export async function GET() {
 
 // POST: /api/account => update the logged in user's settings
 // NOTE: planned in ACCOUNT.md but not built in the account service yet
+// body (from /profile/edit): { avatarUrl, startStudyYear, endStudyYear, school, program }
 export async function POST(req) {
     // get request body
     const body = await req.json();

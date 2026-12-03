@@ -15,7 +15,7 @@ export default function Listing({
         <div className="flex flex-col md:flex-row gap-6 p-4">
 
             
-            <div className="flex-1 bg-black flex justify-center">
+            <div className="flex-1 bg-background flex justify-center">
                 {listing.imageUrl && <img className="max-h-[80vh] object-contain" src={listing.imageUrl} alt={listing.title} />}
             </div>
 
@@ -24,7 +24,7 @@ export default function Listing({
                 <div>
                     <h1 className="text-2xl font-bold">{listing.title}</h1>
                     <p className="text-xl">{price}</p>
-                    <p className="text-sm text-gray-500">Listed {new Date(listing.createdAt).toLocaleDateString()}</p>
+                    <p className="text-sm text-muted">Listed {new Date(listing.createdAt).toLocaleDateString()}</p>
                 </div>
 
                 <hr />
@@ -40,7 +40,7 @@ export default function Listing({
                         <hr />
                         <div>
                             <h2 className="text-lg font-bold">Seller information</h2>
-                            <Link href={`/seller/${owner._id}`} className="hover:underline text-blue-600">
+                            <Link href={`/seller/${owner._id}`} className="hover:underline text-primary">
                             <p>{owner.firstName} {owner.lastName}</p>
                             </Link>                
                             {/* rating is { average, count }, only shown once the seller has been rated */}

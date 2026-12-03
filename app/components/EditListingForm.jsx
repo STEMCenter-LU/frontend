@@ -65,22 +65,22 @@ export default function EditListingForm({ listing }) {
             <div className="flex flex-col gap-1">
                 <label htmlFor="Title">Title</label>
                 <input id="Title" className="border rounded p-2" type="text" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} />
-                {errors.title && <p className="text-red-600">{errors.title}</p>}
+                {errors.title && <p className="text-danger">{errors.title}</p>}
             </div>
             <div className="flex flex-col gap-1">
                 <label htmlFor="DescriptionText">Description</label>
                 <textarea id="DescriptionText" className="border rounded p-2" value={descriptionText} onChange={(e) => setDescriptionText(e.target.value)} maxLength={500} />
-                {errors.descriptionText && <p className="text-red-600">{errors.descriptionText}</p>}
+                {errors.descriptionText && <p className="text-danger">{errors.descriptionText}</p>}
             </div>
             <div className="flex flex-col gap-1">
                 <label htmlFor="Price">Price</label>
                 <input id="Price" className="border rounded p-2" type="text" placeholder="0.00" value={price} onChange={handlePrice} />
-                {errors.price && <p className="text-red-600">{errors.price}</p>}
+                {errors.price && <p className="text-danger">{errors.price}</p>}
             </div>
             <div className="flex flex-col gap-1">
                 <label htmlFor="ImageUrl">Image URL</label>
                 <input id="ImageUrl" className="border rounded p-2" type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} />
-                {errors.imageUrl && <p className="text-red-600">{errors.imageUrl}</p>}
+                {errors.imageUrl && <p className="text-danger">{errors.imageUrl}</p>}
             </div>
 
             <button className={button.Dark} type="submit">Save</button>

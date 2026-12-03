@@ -29,24 +29,24 @@ export default function ForgotPasswordForm() {
         return (
             <div className="flex flex-col gap-4 max-w-md">
                 <p>If an account exists for {email}, a password reset email is on its way.</p>
-                <Link className="text-blue-600 underline" href="/reset-password">I have a reset code</Link>
-                <Link className="text-blue-600 underline" href="/login">Back to sign in</Link>
+                <Link className="text-primary underline" href="/reset-password">I have a reset code</Link>
+                <Link className="text-primary underline" href="/login">Back to sign in</Link>
             </div>
         );
     }
 
     return (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
-            <p className="text-sm text-zinc-500">Enter your account email and we&apos;ll send you a code to reset your password.</p>
+            <p className="text-sm text-muted">Enter your account email and we&apos;ll send you a code to reset your password.</p>
             <div className="flex flex-col gap-1">
                 <label htmlFor="Email">Email</label>
                 <input id="Email" className="border rounded p-2" value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="Email" required />
             </div>
 
-            {error && <p className="text-red-600">{error}</p>}
+            {error && <p className="text-danger">{error}</p>}
 
-            <button className="bg-blue-600 text-white rounded p-2" type="submit">Send reset email</button>
-            <Link className="text-blue-600 underline" href="/login">Back to sign in</Link>
+            <button className="bg-primary text-on-primary rounded p-2" type="submit">Send reset email</button>
+            <Link className="text-primary underline" href="/login">Back to sign in</Link>
         </form>
     );
 }

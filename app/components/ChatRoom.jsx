@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import ReportButton from '@/app/components/ReportButton';
 
 export default function ChatRoom({ chatId, initialMessages, token, userId }) {
     const [messages, setMessages] = useState(initialMessages || []);
     const [inputText, setInputText] = useState('');
     const [isConnected, setIsConnected] = useState(false);
+    const [selectedId, setSelectedId] = useState(null); // the message whose Report option is showing
     const wsRef = useRef(null);
     const messagesEndRef = useRef(null);
 
@@ -104,30 +106,39 @@ export default function ChatRoom({ chatId, initialMessages, token, userId }) {
     }
 
     return (
-        <div className="flex flex-col h-[60vh] border rounded-lg bg-white shadow-sm">
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+        <div className="flex flex-col h-[60vh] border rounded-lg bg-surface shadow-sm">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-background">
                 {messages.length === 0 && (
-                    <p className="text-center text-gray-400 text-sm mt-10">No messages yet. Say hi!</p>
+                    <p className="text-center text-muted text-sm mt-10">No messages yet. Say hi!</p>
                 )}
                 
                 {messages.map((msg) => {
                     // Check if the message belongs to the current user using the ID
                     const isMe = msg.type !== 'system' && Boolean(userId) && Boolean(msg.author?._id) && String(msg.author._id) === String(userId);
+                    const canReport = !isMe && msg.type !== 'system';
+                    const isSelected = selectedId === msg._id;
                     
                     return (
                         <div key={msg._id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-[75%] p-3 rounded-lg shadow-sm ${
-                                isMe ? 'bg-blue-600 text-white' : 'bg-white text-gray-900 border'
+                            {/* clicking someone else's message shows its Report option, clicking again hides it */}
+                            <div onClick={() => canReport && setSelectedId(isSelected ? null : msg._id)} className={`max-w-[75%] p-3 rounded-lg shadow-sm ${canReport ? 'cursor-pointer' : ''} ${isSelected ? 'ring-2 ring-primary/50' : ''} ${
+                                isMe ? 'bg-primary text-on-primary' : 'bg-surface text-foreground border'
                             }`}>
                                 {!isMe && msg.type !== 'system' && (
-                                    <p className="text-xs font-bold mb-1 text-blue-600">
+                                    <p className="text-xs font-bold mb-1 text-primary">
                                         {msg.author?.firstName} {msg.author?.lastName}
                                     </p>
                                 )}
                                 <p className="text-sm break-words whitespace-pre-wrap">{msg.content}</p>
-                                <p className={`text-[10px] mt-1 text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
+                                <p className={`text-[10px] mt-1 text-right ${isMe ? 'text-on-primary' : 'text-muted'}`}>
                                     {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                 </p>
+                                {isSelected && (
+                                    // stop clicks here (and in the dialog) from toggling the message
+                                    <div onClick={(e) => e.stopPropagation()} className="mt-2 pt-2 border-t text-right">
+                                        <ReportButton type="message" targetId={msg._id} className="text-xs font-medium text-danger hover:underline cursor-pointer" />
+                                    </div>
+                                )}
                             </div>
                         </div>
                     );
@@ -135,26 +146,26 @@ export default function ChatRoom({ chatId, initialMessages, token, userId }) {
                 <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSend} className="p-3 border-t bg-white flex gap-2">
+            <form onSubmit={handleSend} className="p-3 border-t bg-surface flex gap-2">
                 <input
                     type="text"
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     placeholder={isConnected ? "Type a message..." : "Connecting..."}
-                    className="flex-1 border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                    className="flex-1 border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-background"
                     disabled={!isConnected}
                 />
                 <button 
                     type="submit" 
                     disabled={!isConnected || !inputText.trim()}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+                    className="bg-primary text-on-primary px-4 py-2 rounded-md hover:bg-primary-hover disabled:bg-border disabled:cursor-not-allowed transition-colors"
                 >
                     Send
                 </button>
             </form>
             
             {!isConnected && (
-                <div className="bg-yellow-50 text-yellow-700 text-xs text-center p-2 border-t">
+                <div className="bg-highlight/30 text-foreground text-xs text-center p-2 border-t">
                     Connecting to chat server...
                 </div>
             )}
