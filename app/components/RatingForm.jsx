@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-export default function RatingForm({ sellerId }) {
+export default function RatingForm({ sellerId, name }) {
     const router = useRouter();
     const [rating, setRating] = useState(0);
     const [comment, setComment] = useState('');
@@ -40,7 +40,8 @@ export default function RatingForm({ sellerId }) {
                 //refreshing the router to update the values 
                 router.refresh(); 
             } else if (res.status === 403) {
-                setError('You have already rated this user.');
+                // the service says no when there's no sale between you, or you've rated them already
+                setError(`You can only rate ${name} once, after a sale between you.`);
             } else {
                 const errorData = await res.json().catch(() => ({}));
                 setError(errorData.error || 'Failed to submit rating.');
@@ -54,7 +55,7 @@ export default function RatingForm({ sellerId }) {
 
     return (
         <form onSubmit={handleSubmit} className="rating-form">
-            <h3>Rate this Seller</h3>
+            <h3>Rate {name}</h3>
 
             {error && <p className="rating-error">{error}</p>}
             {success && <p className="rating-success">{success}</p>}

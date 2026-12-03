@@ -15,9 +15,12 @@ export default function CompactView({
         // aspect-square keeps every card a square, the image takes whatever height the text leaves
         <div  className="bg-surface rounded-md border border-border aspect-square flex flex-col overflow-hidden hover:border-primary">
 
-            {listing.imageUrl
-                ? <img className="flex-1 min-h-0 w-full object-cover" src={listing.imageUrl} alt={listing.title} />
-                : <div className="flex-1 min-h-0 flex items-center justify-center bg-background text-sm text-muted">No image</div>}
+            <div className="relative flex-1 min-h-0 flex">
+                {listing.imageUrl
+                    ? <img className={`h-full w-full object-cover ${listing.status === "sold" ? "opacity-60" : ""}`} src={listing.imageUrl} alt={listing.title} />
+                    : <div className="flex-1 flex items-center justify-center bg-background text-sm text-muted">No image</div>}
+                {listing.status === "sold" && <span className="absolute left-2 top-2 rounded-full bg-accent px-3 py-1 text-sm font-medium">Sold</span>}
+            </div>
 
             <div className="p-3 flex flex-col gap-1">
                 <div className="flex justify-between gap-2">

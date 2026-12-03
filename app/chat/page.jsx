@@ -151,13 +151,19 @@ export default function ChatPage() {
           <ul className="chat-grid">
             {chats.map((chat) => {
               const timeLabel = formatTimestamp(chat.lastMessage?.createdAt || chat.updatedAt);
+              const unread = chat.unreadCount || 0;
               return (
                 <li key={chat._id}>
-                  <Link href={`/chat/${chat._id}`} className="chat-card-link">
+                  <Link href={`/chat/${chat._id}`} className={`chat-card-link ${unread > 0 ? 'chat-card-unread' : ''}`}>
                     <div className="chat-card-top">
                       <strong className="chat-card-title">
                         {chat.title || 'Conversation'}
                       </strong>
+                      {unread > 0 && (
+                        <span className="chat-unread-count" aria-label={`${unread} unread`}>
+                          {unread > 9 ? '9+' : unread}
+                        </span>
+                      )}
                       {timeLabel && <span className="chat-card-time">{timeLabel}</span>}
                     </div>
                     <p className="chat-card-preview">{formatLastMessage(chat.lastMessage)}</p>
