@@ -1,6 +1,6 @@
 "use client"; // checks for new messages in the browser, so this runs on the client
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,8 +8,8 @@ import { button } from "@/app/util/styles";
 
 const CHECK_EVERY = 10000; // 10s, inside the 15s the requirements allow (NFR-02)
 
-// the navbar's Chats link, with a count of unread messages and a pop-up when a new one arrives
-export default function ChatsLink() {
+// 1. Inner component that holds all the logic and uses usePathname
+function ChatsLinkInner() {
     const pathname = usePathname();
     const [total, setTotal] = useState(0);
     const [toast, setToast] = useState(null); // the chat that just got a new message
@@ -78,7 +78,7 @@ export default function ChatsLink() {
             </Link>
 
             {/* rendered into <body>, since the navbar's backdrop-blur would pin a fixed pop-up inside the navbar */}
-            {toast && createPortal(
+            {toast && typeof document !== 'undefined' && createPortal(
                 <div role="status" className="toast-in fixed bottom-4 right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3 rounded-lg border bg-surface p-4 text-sm text-foreground shadow-xl">
                     <div>
                         <p className="font-bold">New message</p>
@@ -92,5 +92,18 @@ export default function ChatsLink() {
                 document.body
             )}
         </>
+    );
+}
+
+// 2. Default export wrapped in Suspense to satisfy Next.js prerendering
+export default function ChatsLink() {
+    return (
+        <Suspense fallback={
+            <Link href="/chat" className={`${button.Light} relative`} aria-label="Chats">
+                Chats
+            </Link>
+        }>
+            <ChatsLinkInner />
+        </Suspense>
     );
 }
