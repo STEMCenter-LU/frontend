@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import ListingView from "@/app/components/Listing";
 import DeleteListingButton from "@/app/components/DeleteListingButton";
 import MessageSellerButton from "@/app/components/MessageSellerButton";
+import ReportButton from "@/app/components/ReportButton";
 import { getListing } from "../../util/functions";
 import { button } from "../../util/styles";
 
@@ -46,6 +47,7 @@ async function ListingDetails({ params }) {
     {!isOwner && (
       <div className="flex gap-2 p-4">
         <MessageSellerButton listingId={listing._id} isOwner={isOwner} />
+        <ReportButton type="listing" targetId={listing._id} label="Report listing" />
       </div>
     )}
   </>

@@ -1,4 +1,5 @@
 "use client";
+"use client"; // uses useState and handles form events, so this runs in the browser
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -8,6 +9,11 @@ export default function EditProfileForm({ user }) {
     const router = useRouter();
 
     // school and program can come back as objects or just ids
+// pre-filled with the signed in user, POSTs to /api/account which passes it on to the account service
+export default function EditProfileForm({ user }) {
+    const router = useRouter();
+
+    // state vars, populated from the user prop. school/program can come back populated or as ids
     const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl || "");
     const [startStudyYear, setStartStudyYear] = useState(user.startStudyYear?.toString() || "");
     const [endStudyYear, setEndStudyYear] = useState(user.endStudyYear?.toString() || "");
@@ -19,6 +25,14 @@ export default function EditProfileForm({ user }) {
 
     const [errors, setErrors] = useState({});
 
+    // dropdown options
+    const [schools, setSchools] = useState([]);
+    const [programs, setPrograms] = useState([]);
+
+    // key/val dictionary of validation errors in the form
+    const [errors, setErrors] = useState({});
+
+    // load the schools once
     useEffect(() => {
         fetch("/api/school")
             .then((res) => (res.ok ? res.json() : []))
@@ -26,6 +40,7 @@ export default function EditProfileForm({ user }) {
             .catch(() => setSchools([]));
     }, []);
 
+    // load the programs whenever the school changes
     useEffect(() => {
         if (!school) return;
         fetch(`/api/program?school=${school}`)
@@ -34,6 +49,7 @@ export default function EditProfileForm({ user }) {
             .catch(() => setPrograms([]));
     }, [school]);
 
+    // picking a new school clears the program, since programs belong to a school
     function handleSchool(e) {
         setSchool(e.target.value);
         setProgram("");
@@ -44,6 +60,14 @@ export default function EditProfileForm({ user }) {
         return /^[0-9]{0,4}$/.test(value);
     }
 
+    // only allow up to 4 digits for the years
+    function handleYear(setter) {
+        return (e) => {
+            if (/^[0-9]{0,4}$/.test(e.target.value)) setter(e.target.value);
+        };
+    }
+
+    // form validation, true when there are no errors
     function validate() {
         const newErrors = {};
 
@@ -79,6 +103,7 @@ export default function EditProfileForm({ user }) {
         }
 
         // refresh so the profile page shows the new details
+        // back to the profile, refresh so the server components show the new details
         router.push("/profile");
         router.refresh();
     }
@@ -93,6 +118,7 @@ export default function EditProfileForm({ user }) {
                 <label htmlFor="School">School</label>
                 <select id="School" className="border rounded p-2" value={school} onChange={handleSchool}>
                     <option value="">Select a school</option>
+                    {/* keep the current school selectable even if the list didn't load */}
                     {user.school?._id && !schools.some((s) => s._id === user.school._id) && (
                         <option value={user.school._id}>{user.school.name}</option>
                     )}
@@ -118,6 +144,13 @@ export default function EditProfileForm({ user }) {
                 <label htmlFor="EndStudyYear">End Year</label>
                 <input id="EndStudyYear" className="border rounded p-2" type="text" placeholder="2028" value={endStudyYear} onChange={(e) => isYear(e.target.value) && setEndStudyYear(e.target.value)} />
                 {errors.endStudyYear && <p className="text-red-600">{errors.endStudyYear}</p>}
+                <input id="StartStudyYear" className="border rounded p-2" type="text" placeholder="2024" value={startStudyYear} onChange={handleYear(setStartStudyYear)} />
+                {errors.startStudyYear && <p className="text-danger">{errors.startStudyYear}</p>}
+            </div>
+            <div className="flex flex-col gap-1">
+                <label htmlFor="EndStudyYear">End Year</label>
+                <input id="EndStudyYear" className="border rounded p-2" type="text" placeholder="2028" value={endStudyYear} onChange={handleYear(setEndStudyYear)} />
+                {errors.endStudyYear && <p className="text-danger">{errors.endStudyYear}</p>}
             </div>
 
             <button className={button.Dark} type="submit">Save</button>

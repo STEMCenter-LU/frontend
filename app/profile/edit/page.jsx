@@ -1,3 +1,4 @@
+// /profile/edit => edit form for the signed in user's own profile
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { getUser } from "@/app/util/functions";
@@ -8,6 +9,7 @@ export default function EditProfilePage() {
     <div>
       <h1>Edit Profile</h1>
       {/* cookies() has to be read inside Suspense because cacheComponents is on */}
+      {/* reading cookies must happen inside Suspense (cacheComponents is on) */}
       <Suspense fallback={<p>Loading profile...</p>}>
         <EditProfile />
       </Suspense>
@@ -18,6 +20,7 @@ export default function EditProfilePage() {
 async function EditProfile() {
   const token = (await cookies()).get("authToken")?.value;
 
+  // getUser redirects to /login if not signed in, and only ever returns your own account
   const user = await getUser(token);
   if (!user) return <p>Couldn&apos;t load your profile.</p>;
 

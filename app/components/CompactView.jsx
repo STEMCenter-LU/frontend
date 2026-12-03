@@ -13,11 +13,11 @@ export default function CompactView({
 
     return (
         // aspect-square keeps every card a square, the image takes whatever height the text leaves
-        <div  className="bg-[#0B0909]  rounded-[0.25em] border border-[#8C8C8C] aspect-square flex flex-col overflow-hidden rounded-md border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">
+        <div  className="bg-surface rounded-md border border-border aspect-square flex flex-col overflow-hidden hover:border-primary">
 
             {listing.imageUrl
                 ? <img className="flex-1 min-h-0 w-full object-cover" src={listing.imageUrl} alt={listing.title} />
-                : <div className="flex-1 min-h-0 flex items-center justify-center bg-zinc-100 text-sm text-zinc-500 dark:bg-zinc-800">No image</div>}
+                : <div className="flex-1 min-h-0 flex items-center justify-center bg-background text-sm text-muted">No image</div>}
 
             <div className="p-3 flex flex-col gap-1">
                 <div className="flex justify-between gap-2">
@@ -25,9 +25,9 @@ export default function CompactView({
                     <p className="shrink-0">{price}</p>
                 </div>
 
-                <p className="truncate text-sm text-zinc-500">{listing.descriptionText}</p>
+                <p className="truncate text-sm text-muted">{listing.descriptionText}</p>
 
-                <div className="flex justify-between gap-2 text-sm text-zinc-500">
+                <div className="flex justify-between gap-2 text-sm text-muted">
                     {owner && (
                         <p className="truncate">
                             {owner.firstName} {owner.lastName}

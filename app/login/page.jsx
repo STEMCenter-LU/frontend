@@ -13,7 +13,7 @@ import { errorMessage } from "@/app/util/errors";
 function GoogleError () {
     const code = useSearchParams().get("error");
     if (!code) return null;
-    return <p className="text-red-600">{code === "google_cancelled" ? "Google sign in was cancelled" : "Couldn&apos;t sign in with Google"}</p>;
+    return <p className="text-danger">{code === "google_cancelled" ? "Google sign in was cancelled" : "Couldn&apos;t sign in with Google"}</p>;
 }
 
 export default function SignInLayout () {
@@ -91,7 +91,7 @@ export default function SignInLayout () {
                 <div className="flex flex-col gap-1">
                     <label htmlFor="Password">Password</label>
                     <input id="Password" className="border rounded p-2" value={password} onChange={e => setPassword(e.target.value)} type="password" placeholder="Password" required />
-                    {onBoarding === OnBoardingEnum.SignIn && <Link className="text-sm text-blue-600 underline self-end" href="/forgot-password">Forgot password?</Link>}
+                    {onBoarding === OnBoardingEnum.SignIn && <Link className="text-sm text-primary underline self-end" href="/forgot-password">Forgot password?</Link>}
                 </div>
 
                 {
@@ -124,9 +124,9 @@ export default function SignInLayout () {
                         </>
                 }
 
-                {error && <p className="text-red-600">{error}</p>}
+                {error && <p className="text-danger">{error}</p>}
 
-                <button className="bg-blue-600 text-white rounded p-2" type="submit">{onBoarding}</button>
+                <button className="bg-primary text-on-primary rounded p-2" type="submit">{onBoarding}</button>
             </form>
 
             {/* plain <a> (not Link): /api/auth/google is a route handler that redirects to Google, not a page */}

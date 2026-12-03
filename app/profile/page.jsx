@@ -19,6 +19,14 @@ async function ProfileContent() {
   const user = await getUser(token);
   if (!user) return <p>Couldn&apos;t load your profile.</p>;
 
+  const cookieStore = await cookies();
+  const token = cookieStore.get("authToken")?.value;
+
+  // getUser redirects to /login if not signed in
+  const user = await getUser(token);
+  if (!user) return <p>Couldn&apos;t load your profile.</p>;
+
+  // same rating math as the seller page
   const baseUrl = (process.env.ACCOUNT_SERVICE_URL || "https://lamp.vops.cc").replace(/\/+$/, "");
   const ratingsRes = await fetch(`${baseUrl}/api/v1/rating/user/${user._id}`, {
     cache: "no-store",
@@ -32,6 +40,7 @@ async function ProfileContent() {
 
   return (
     // using divs since globals.css makes every section 80vh tall
+    // plain divs on purpose: the global `section` rule in globals.css forces 80vh height
     <div className="mx-auto max-w-xl p-4 flex flex-col gap-4">
       <h1 className="text-2xl font-bold">My Profile</h1>
 
