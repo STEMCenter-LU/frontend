@@ -167,6 +167,7 @@ export async function getListingBuyers(listingId, token) {
     const buyerIds = chats.filter((chat) => chat.listing === listingId).map((chat) => chat.creator);
     const buyers = await Promise.all(buyerIds.map((id) => getUserById(id, token)));
     return buyers.filter(Boolean);
+}
 
 // true if the token's roles include moderator or admin. decode only: the services check the token themselves, this just picks what the page shows
 export function isModerator(token) {
