@@ -13,6 +13,12 @@ export default function ProfilePage() {
 }
 
 async function ProfileContent() {
+  const token = (await cookies()).get("authToken")?.value;
+
+  // getUser sends you to /login if there's no token
+  const user = await getUser(token);
+  if (!user) return <p>Couldn&apos;t load your profile.</p>;
+
   const cookieStore = await cookies();
   const token = cookieStore.get("authToken")?.value;
 
@@ -33,6 +39,7 @@ async function ProfileContent() {
     : Number((ratings.reduce((sum, r) => sum + r.rating, 0) / count).toFixed(1));
 
   return (
+    // using divs since globals.css makes every section 80vh tall
     // plain divs on purpose: the global `section` rule in globals.css forces 80vh height
     <div className="mx-auto max-w-xl p-4 flex flex-col gap-4">
       <h1 className="text-2xl font-bold">My Profile</h1>

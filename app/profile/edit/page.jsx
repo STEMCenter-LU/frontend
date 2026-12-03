@@ -8,6 +8,7 @@ export default function EditProfilePage() {
   return (
     <div>
       <h1>Edit Profile</h1>
+      {/* cookies() has to be read inside Suspense because cacheComponents is on */}
       {/* reading cookies must happen inside Suspense (cacheComponents is on) */}
       <Suspense fallback={<p>Loading profile...</p>}>
         <EditProfile />
