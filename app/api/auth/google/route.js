@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import * as client from 'openid-client';
-import { googleConfig, GOOGLE_ALLOWED_DOMAIN, GOOGLE_SCOPES, GOOGLE_STATE_COOKIE, GOOGLE_VERIFIER_COOKIE } from '@/app/util/google';
+import { googleConfig, GOOGLE_SCOPES, GOOGLE_STATE_COOKIE, GOOGLE_VERIFIER_COOKIE } from '@/app/util/google';
 
 // GET: /api/auth/google => start Google sign in, sends the user to Google's consent screen
 export async function GET() {
@@ -22,8 +22,7 @@ export async function GET() {
         scope: GOOGLE_SCOPES,
         code_challenge: await client.calculatePKCECodeChallenge(codeVerifier),
         code_challenge_method: 'S256',
-        state,
-        hd: GOOGLE_ALLOWED_DOMAIN // hint so Google's picker only shows Lakehead accounts, the callback checks it again
+        state
     });
 
     // keep both until the callback. lax (not strict) so the cookies survive the redirect back from Google

@@ -15,12 +15,10 @@ vi.mock("openid-client", () => ({
 }));
 vi.mock("../../app/util/google.js", () => ({
   googleConfig: vi.fn(async () => ({})),
-  GOOGLE_ALLOWED_DOMAIN: "lakeheadu.ca",
   GOOGLE_STATE_COOKIE: "state",
   GOOGLE_VERIFIER_COOKIE: "verifier",
 }));
 
-const goodClaims = { email: "sam@lakeheadu.ca", hd: "lakeheadu.ca" };
 let cookieStore;
 
 // runs the callback and gives back where it redirected to
@@ -32,8 +30,8 @@ async function redirectedTo() {
   }
 }
 
-function googleReturns(claims) {
-  client.authorizationCodeGrant.mockResolvedValue({ id_token: "id-token", claims: () => claims });
+function googleReturns() {
+  client.authorizationCodeGrant.mockResolvedValue({ id_token: "id-token" });
 }
 
 beforeEach(() => {
@@ -44,35 +42,22 @@ beforeEach(() => {
 });
 
 describe("google callback", () => {
-  test("rejects an account outside the allowed domain", async () => {
-    googleReturns({ email: "someone@gmail.com" });
-
-    expect(await redirectedTo()).toBe("/login?error=google_domain");
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
-  test("rejects a matching email without the lakehead hd claim", async () => {
-    googleReturns({ email: "sam@lakeheadu.ca", hd: "gmail.com" });
-
-    expect(await redirectedTo()).toBe("/login?error=google_domain");
-  });
-
   test("maps a 403 from the account service to google_domain", async () => {
-    googleReturns(goodClaims);
+    googleReturns();
     fetch.mockResolvedValue(textResponse("Forbidden", 403));
 
     expect(await redirectedTo()).toBe("/login?error=google_domain");
   });
 
   test("maps other account service errors to google_failed", async () => {
-    googleReturns(goodClaims);
+    googleReturns();
     fetch.mockResolvedValue(textResponse("Boom", 500));
 
     expect(await redirectedTo()).toBe("/login?error=google_failed");
   });
 
   test("sends a new user to the profile and sets the cookie", async () => {
-    googleReturns(goodClaims);
+    googleReturns();
     fetch.mockResolvedValue(jsonResponse({ id: "1", token: "jwt-1", created: true }, 201));
 
     expect(await redirectedTo()).toBe("/profile");
@@ -81,7 +66,7 @@ describe("google callback", () => {
   });
 
   test("sends an existing user home", async () => {
-    googleReturns(goodClaims);
+    googleReturns();
     fetch.mockResolvedValue(jsonResponse({ id: "1", token: "jwt-1", created: false }));
 
     expect(await redirectedTo()).toBe("/");

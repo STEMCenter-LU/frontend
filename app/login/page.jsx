@@ -15,7 +15,7 @@ function GoogleError () {
     if (!code) return null;
     const messages = {
         google_cancelled: "Google sign in was cancelled",
-        google_domain: "Only @lakeheadu.ca Google accounts can sign in"
+        google_domain: "Sign in with your school Google account, like @lakeheadu.ca"
     };
     return <p className="text-danger">{messages[code] ?? "Couldn't sign in with Google"}</p>;
 }
@@ -135,7 +135,7 @@ export default function SignInLayout () {
 
             {/* plain <a> (not Link): /api/auth/google is a route handler that redirects to Google, not a page */}
             <div className="flex flex-col gap-2 max-w-md mt-4">
-                <a className="border rounded p-2 text-center font-semibold" href="/api/auth/google">Sign in or sign up with a Lakehead Google account</a>
+                <a className="border rounded p-2 text-center font-semibold" href="/api/auth/google">Sign in or sign up with your school Google account</a>
                 <Suspense fallback={null}>
                     <GoogleError />
                 </Suspense>

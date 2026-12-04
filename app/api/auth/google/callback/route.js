@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import * as client from 'openid-client';
-import { googleConfig, GOOGLE_ALLOWED_DOMAIN, GOOGLE_STATE_COOKIE, GOOGLE_VERIFIER_COOKIE } from '@/app/util/google';
+import { googleConfig, GOOGLE_STATE_COOKIE, GOOGLE_VERIFIER_COOKIE } from '@/app/util/google';
 
 // GET: /api/auth/google/callback?code=...&state=... => Google sends the user back here after the consent screen
 // failures go back to /login?error=google_cancelled | google_domain | google_failed, the login page shows the message
@@ -33,14 +33,6 @@ export async function GET(req) {
             { redirectUri: process.env.GOOGLE_REDIRECT_URI } // must match the redirect_uri sent in /api/auth/google
         );
         idToken = tokens.id_token;
-
-        // hd is only a hint in the url, so check what Google signed. email domain covers a missing hd
-        const claims = tokens.claims();
-        const domain = claims.email.toLowerCase().split("@")[1];
-        if (claims.hd !== GOOGLE_ALLOWED_DOMAIN || domain !== GOOGLE_ALLOWED_DOMAIN) {
-            idToken = null;
-            errorCode = 'google_domain';
-        }
     } catch (err) {
         // user pressed cancel on Google's screen
         if (err instanceof client.AuthorizationResponseError && err.error === 'access_denied') errorCode = 'google_cancelled';
@@ -61,7 +53,7 @@ export async function GET(req) {
     }
     if (!res?.ok) {
         if (res) console.log(`Google login error: ${await res.text()}`);
-        // the account service answers 403 when the account isn't from the allowed domain
+        // the account service answers 403 when the email isn't from a registered school
         redirect(`/login?error=${res?.status === 403 ? 'google_domain' : 'google_failed'}`);
     }
 
