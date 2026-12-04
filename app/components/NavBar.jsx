@@ -3,13 +3,20 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { button } from "@/app/util/styles";
 import SignOutButton from "@/app/components/SignOutButton";
-import { isModerator } from "@/app/util/functions";
+import { isAdmin, isModerator } from "@/app/util/functions";
 
 // reads the cookie, so it sits in its own Suspense (cacheComponents). only moderators and admins see the link
 async function ModerationLink() {
     const token = (await cookies()).get("authToken")?.value;
     if (!isModerator(token)) return null;
     return <Link href="/admin" className={button.Light}>Moderation</Link>;
+}
+
+// same idea for admins: the role management page
+async function UsersLink() {
+    const token = (await cookies()).get("authToken")?.value;
+    if (!isAdmin(token)) return null;
+    return <Link href="/admin/users" className={button.Light}>Users</Link>;
 }
 
 export function NavBar () {
@@ -23,6 +30,9 @@ export function NavBar () {
                 <div className="flex items-center gap-2">
                     <Suspense fallback={null}>
                         <ModerationLink />
+                    </Suspense>
+                    <Suspense fallback={null}>
+                        <UsersLink />
                     </Suspense>
                     <Link href="/listings" className={button.Light}>Listings</Link>
                     <Link href="/my-listings" className={button.Light}>My Listings</Link>
