@@ -1,37 +1,38 @@
-"use client"; // uses useState and handles form events, so this runs in the browser
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { button } from "@/app/util/styles";
 
-// edit form is pre-filled, so it takes the current listing as a prop
-// PUTs to /api/listings/:id, which passes it on to the listing service as the signed in user
+function extractImageUrl(data) {
+    return data?.imageUrl ?? data?.url ?? data?.link ?? data?.data?.imageUrl ?? data?.data?.url ?? data?.data?.link ?? "";
+}
+
+// PUTs to /api/listings/:id, uploading a new image file first if one was selected
 export default function EditListingForm({ listing }) {
     const router = useRouter();
 
-    // state vars, populated from the listing prop
     const [title, setTitle] = useState(listing.title || "");
     const [descriptionText, setDescriptionText] = useState(listing.descriptionText || "");
     const [price, setPrice] = useState(listing.price?.toString() || "");
     const [imageUrl, setImageUrl] = useState(listing.imageUrl || "");
+    const [imageFile, setImageFile] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
 
-    // key/val dictionary of validation errors in the form
     const [errors, setErrors] = useState({});
 
-    // only allow numbers with up to 2 decimals, same as the create form
     function handlePrice(e) {
         const input = e.target.value;
         if (/^[0-9]*(\.[0-9]{0,2})?$/.test(input)) setPrice(input);
     }
 
-    // form validation, true when there are no errors
     function validate() {
         const newErrors = {};
 
         if (!title.trim()) newErrors.title = "The title cannot be left blank";
         if (!descriptionText.trim()) newErrors.descriptionText = "The description cannot be left blank";
         if (!price) newErrors.price = "The price cannot be left blank";
-        if (!imageUrl.trim()) newErrors.imageUrl = "The image URL cannot be left blank";
+        if (!imageFile && !imageUrl.trim()) newErrors.image = "An image is required";
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -41,23 +42,55 @@ export default function EditListingForm({ listing }) {
         e.preventDefault();
         if (!validate()) return;
 
-        const res = await fetch(`/api/listings/${listing._id}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                title, descriptionText, imageUrl,
-                price: parseFloat(price)
-            })
-        });
+        setSubmitting(true);
+        try {
+            let finalImageUrl = imageUrl.trim();
 
-        if (!res.ok) {
-            alert("Failed to update listing");
-            return;
+            if (imageFile) {
+                const uploadData = new FormData();
+                uploadData.append("image", imageFile);
+
+                const uploadRes = await fetch("/api/listings/upload", {
+                    method: "POST",
+                    body: uploadData
+                });
+
+                if (!uploadRes.ok) {
+                    const errText = await uploadRes.text();
+                    throw new Error(errText || "Failed to upload image");
+                }
+
+                const uploadJson = await uploadRes.json();
+                finalImageUrl = extractImageUrl(uploadJson);
+                if (!finalImageUrl) {
+                    throw new Error("Image uploaded, but no image link was returned");
+                }
+                setImageUrl(finalImageUrl);
+            }
+
+            const res = await fetch(`/api/listings/${listing._id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: title.trim(),
+                    descriptionText: descriptionText.trim(),
+                    imageUrl: finalImageUrl,
+                    price: parseFloat(price)
+                })
+            });
+
+            if (!res.ok) {
+                alert("Failed to update listing");
+                return;
+            }
+
+            router.push(`/listings/${listing._id}`);
+            router.refresh();
+        } catch (error) {
+            alert("Error: " + error.message);
+        } finally {
+            setSubmitting(false);
         }
-
-        // back to the listing, refresh so the server components show the new details
-        router.push(`/listings/${listing._id}`);
-        router.refresh();
     }
 
     return (
@@ -78,12 +111,23 @@ export default function EditListingForm({ listing }) {
                 {errors.price && <p className="text-danger">{errors.price}</p>}
             </div>
             <div className="flex flex-col gap-1">
-                <label htmlFor="ImageUrl">Image URL</label>
-                <input id="ImageUrl" className="border rounded p-2" type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} />
-                {errors.imageUrl && <p className="text-danger">{errors.imageUrl}</p>}
+                <label htmlFor="ImageFile">Replace Image (optional)</label>
+                {imageUrl && (
+                    <p className="text-sm break-all">Current image: {imageUrl}</p>
+                )}
+                <input
+                    id="ImageFile"
+                    className="border rounded p-2"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+                />
+                {errors.image && <p className="text-danger">{errors.image}</p>}
             </div>
 
-            <button className={button.Dark} type="submit">Save</button>
+            <button className={button.Dark} type="submit" disabled={submitting}>
+                {submitting ? "Saving..." : "Save"}
+            </button>
         </form>
     );
 }
