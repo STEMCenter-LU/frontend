@@ -5,7 +5,7 @@ import Link from "next/link";
 import { errorMessage } from "@/app/util/errors";
 
 // new password form. takes the token from the reset link (?token=...) as a prop, it can also be typed in
-// POSTs { token, password } to /api/auth/reset-password
+// POSTs { token, newPassword } to /api/auth/reset-password
 export default function ResetPasswordForm({ token: tokenFromUrl }) {
     // state vars, the token starts as the one from the link
     const [token, setToken] = useState(tokenFromUrl || "");
@@ -37,7 +37,7 @@ export default function ResetPasswordForm({ token: tokenFromUrl }) {
         const res = await fetch("/api/auth/reset-password", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token: token.trim(), password })
+            body: JSON.stringify({ token: token.trim(), newPassword: password })
         });
         if (!res.ok) return setError(await errorMessage(res));
 
