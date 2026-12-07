@@ -6,7 +6,7 @@ export async function POST(req) {
     // fetch throws if the service isn't running at all
     let res;
     try {
-        res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/account/auth/forgot-password`, {
+        res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/account/auth/request-reset`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)

@@ -1,7 +1,11 @@
 // POST: /api/auth/reset-password => set a new password using the token from the reset email
-// body: { token, password }
+// body: { token, newPassword }
 export async function POST(req) {
     const body = await req.json();
+    const payload = {
+        token: body.token,
+        newPassword: body.newPassword ?? body.password,
+    };
 
     // fetch throws if the service isn't running at all
     let res;
@@ -9,7 +13,7 @@ export async function POST(req) {
         res = await fetch(`${process.env.ACCOUNT_SERVICE_URL}/api/v1/account/auth/reset-password`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify(payload)
         });
     } catch (err) {
         console.log(`Reset password error: account service unreachable at ${process.env.ACCOUNT_SERVICE_URL} (${err.cause?.code ?? err.message})`);
