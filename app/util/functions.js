@@ -175,6 +175,12 @@ export function isModerator(token) {
     return Array.isArray(roles) && (roles.includes("moderator") || roles.includes("admin"));
 }
 
+// true if the token's roles include admin. decode only, same as isModerator
+export function isAdmin(token) {
+    const roles = token ? jwt.decode(token)?.roles : null;
+    return Array.isArray(roles) && roles.includes("admin");
+}
+
 // server only: fetch reports for the moderation queue. status is "open" or "resolved" (dismissed + removed)
 // returns the array, or null if the service is unreachable, the endpoint isn't deployed (404) or the call fails
 export async function getReports(token, status = "open") {
