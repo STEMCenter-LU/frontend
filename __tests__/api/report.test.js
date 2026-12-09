@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { cookies } from "next/headers";
 import { POST } from "../../app/api/report/route.js";
+import jwt from "jsonwebtoken";
 import { ACCOUNT_SERVICE, jsonRequest, jsonResponse, textResponse } from "../http.js";
 
 vi.mock("next/headers", () => ({
@@ -62,5 +63,33 @@ describe("reporting content", () => {
 
     expect(res.status).toBe(500);
     expect((await res.json()).error).toBe("Couldn't send the report. Please try again.");
+  });
+
+  describe("reporting a review", () => {
+    const reviewReport = { type: "review", targetId: "rating-1", reason: "We never traded", details: "" };
+
+    beforeEach(() => {
+      cookieStore.get.mockReturnValue({ value: jwt.sign({ id: "user-1" }, "test") });
+    });
+
+    test("lets the person the review is about report it", async () => {
+      fetch
+        .mockResolvedValueOnce(jsonResponse({ _id: "rating-1", Reviewee: { _id: "user-1" } }))
+        .mockResolvedValueOnce(jsonResponse({ _id: "report-1" }, 201));
+
+      const res = await POST(jsonRequest("http://localhost/api/report", reviewReport));
+
+      expect(res.status).toBe(201);
+      expect(fetch).toHaveBeenCalledWith(`${ACCOUNT_SERVICE}/api/v1/rating/rating-1`);
+    });
+
+    test("stops anyone else from reporting it", async () => {
+      fetch.mockResolvedValueOnce(jsonResponse({ _id: "rating-1", Reviewee: { _id: "user-2" } }));
+
+      const res = await POST(jsonRequest("http://localhost/api/report", reviewReport));
+
+      expect(res.status).toBe(403);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
   });
 });
