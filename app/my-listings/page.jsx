@@ -41,7 +41,8 @@ export async function UserListings() {
   if (!user) return <p>Couldn&apos;t load your account.</p>;
 
   // getListings returns null if the listing service is down or errors
-  const allListings = await getListings();
+  // sold ones too, so the seller can still see what they've sold
+  const allListings = await getListings("", { all: true });
   if (!allListings) return <p>Couldn&apos;t load your listings.</p>;
 
   // the service has no owner filter yet, so this user's are picked out here. Owner is populated with the full user

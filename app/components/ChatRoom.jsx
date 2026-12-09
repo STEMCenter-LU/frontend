@@ -3,6 +3,12 @@
 import { useState, useEffect, useRef } from 'react';
 import ReportButton from '@/app/components/ReportButton';
 
+// tell the server this user has seen the chat, then let the navbar's unread count update
+async function markRead(chatId) {
+    const res = await fetch(`/api/groupchat/${chatId}/read`, { method: 'POST' }).catch(() => null);
+    if (res?.ok) window.dispatchEvent(new Event('chat-read'));
+}
+
 export default function ChatRoom({ chatId, initialMessages, token, userId }) {
     const [messages, setMessages] = useState(initialMessages || []);
     const [inputText, setInputText] = useState('');
@@ -15,6 +21,11 @@ export default function ChatRoom({ chatId, initialMessages, token, userId }) {
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
+
+    // Opening the chat marks it read, and so does every new message that arrives while it's open
+    useEffect(() => {
+        markRead(chatId);
+    }, [chatId, messages.length]);
 
     // WebSocket Connection
     useEffect(() => {

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { button } from "@/app/util/styles";
 import SignOutButton from "@/app/components/SignOutButton";
+import ChatsLink from "@/app/components/ChatsLink";
 import { isAdmin, isModerator } from "@/app/util/functions";
 
 // reads the cookie, so it sits in its own Suspense (cacheComponents). only moderators and admins see the link
@@ -36,7 +37,7 @@ export function NavBar () {
                     </Suspense>
                     <Link href="/listings" className={button.Light}>Listings</Link>
                     <Link href="/my-listings" className={button.Light}>My Listings</Link>
-                    <Link href="/chat" className={button.Light}>Chats</Link>
+                    <ChatsLink />
                     <Link href="/profile" className={button.Light}>Profile</Link>
                     <span className="mx-2 h-6 w-px bg-border" aria-hidden="true" />
 

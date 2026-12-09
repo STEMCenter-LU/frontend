@@ -8,9 +8,10 @@ import { button } from "@/app/util/styles";
 const REASONS = {
     message: ["Harassment or bullying", "Spam or scam", "Offensive or inappropriate", "Other"],
     listing: ["Prohibited or unsafe item", "Scam or misleading", "Offensive or inappropriate image", "Other"],
+    review: ["We never traded", "False or misleading", "Harassment or offensive", "Other"],
 };
 
-// Report opens a dialog: pick a reason (explain it if "Other"), then submit. type is "message" or "listing"
+// Report opens a dialog: pick a reason (explain it if "Other"), then submit. type is "message", "listing" or "review"
 export default function ReportButton({ type, targetId, label = "Report", className = button.Light }) {
     const router = useRouter();
     const dialogRef = useRef(null);
